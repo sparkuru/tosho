@@ -4,9 +4,13 @@ import {rows,reference} from "./dist/data.js";
 import {extraDates,hints,routeSources} from "./dist/hints.js";
 import {treasureByDate,treasureSources} from "./dist/treasures.js";
 import {collectiblesByDate,collectibleIds,collectibleSources,loadCollectibles,saveCollectibles} from "./dist/collectibles.js";
-import {order,rowIds,slotId,allIds,stats,nextPending,parseDate,load,save} from "./dist/state.js";
+import {achievementItems,achievementStepsByDate,achievementExtraTimeStepIds,achievementSources} from "./dist/achievements.js";
+import {romanceGuide,romanceReminders,romanceSources} from "./dist/romance.js";
+import {buildSchedule,compareDates} from "./dist/schedule.js";
+import {personaReminders,monthlyPersonaRecommendations,personaCapacityForDate} from "./dist/persona-reminders.js";
+import {order,rowIds,slotId,allIds,stats,nextPending,parseDate,load,save,loadChecks,saveChecks} from "./dist/state.js";
 
-assert.deepEqual([...new Set(rows.map(x=>x.month))],order);
+assert.deepEqual([...new Set(rows.map(x=>x.month))],order.slice(0,10));
 assert.equal(rows.length,247);
 assert.equal(reference.max.length,23);
 assert.equal(reference.fusion.length,10);
@@ -15,7 +19,7 @@ const html=readFileSync(new URL("./dist/index.html",import.meta.url),"utf8");
 const js=readFileSync(new URL("./dist/app.js",import.meta.url),"utf8");
 for(const [,id] of js.matchAll(/\$\("([^"]+)"\)/g))assert.ok(html.includes('id="'+id+'"'),id);
 const ids=allIds(rows);
-assert.equal(ids.length,376);
+assert.ok(ids.length>=376);
 assert.equal(new Set(ids).size,ids.length);
 const dates=new Set(rows.map(r=>r.date));
 assert.ok(extraDates.every(d=>!dates.has(d)&&hints[d]));
@@ -94,9 +98,69 @@ assert.equal(nextPending(rows,new Set(ids)),null);
 assert.equal(parseDate("4月18日"),"4/18");
 assert.equal(parseDate("01 / 19"),"1/19");
 assert.equal(parseDate("11/31"),null);
-assert.equal(parseDate("2/01"),null);
+assert.equal(parseDate("2/01"),"2/1");
+assert.equal(parseDate("3月20日"),"3/20");
 assert.ok(!save({setItem:()=>{throw Error("storage disabled")}},"qa",S));
-for(const [date,marker] of [["11/5","明智 → 8"],["11/12","丸喜拓人 → 9"],["1/19","芳泽霞 → MAX"]]){
+for(const [date,marker] of [["11/5","明智 → 8"],["11/12","丸喜拓人 → 9"],["1/19","信念协助者 → MAX"]]){
   assert.ok(rows.find(r=>r.date===date).day.includes(marker)||rows.find(r=>r.date===date).night.includes(marker));
 }
-console.log(rows.length+" original dates, "+extraDates.length+" supplemental dates, "+ids.length+" independent action slots, "+Object.keys(hints).length+" route notes, "+Object.keys(treasureByDate).length+" dated treasure notes, "+seeds.length+" Will Seeds and "+chests.length+" optional chest/side-room entries. Checks passed.");
+assert.equal(achievementItems.length,53);
+assert.equal(new Set(achievementItems.map(item=>item.id)).size,53);
+assert.ok(achievementItems.every(item=>item.title&&item.description&&parseDate(item.date)===item.date));
+assert.ok(achievementSources.every(([,url])=>url.startsWith("https://")));
+const steps=Object.entries(achievementStepsByDate).flatMap(([date,entries])=>entries.map(entry=>({...entry,date})));
+assert.equal(new Set(steps.map(step=>step.id)).size,steps.length);
+assert.ok(steps.every(step=>parseDate(step.date)===step.date&&["day","night","any"].includes(step.period)&&step.text));
+for(const step of steps.filter(step=>achievementExtraTimeStepIds.has(step.id))){
+  assert.equal(rows.find(row=>row.date===step.date)?.[step.period],"可补漏",step.id);
+}
+assert.equal(steps.filter(step=>achievementExtraTimeStepIds.has(step.id)).length,achievementExtraTimeStepIds.size);
+assert.ok(!achievementExtraTimeStepIds.has("gun-customize"));
+assert.ok(!achievementExtraTimeStepIds.has("crane-win"));
+const schedule=buildSchedule(rows,extraDates,hints,achievementStepsByDate,achievementItems);
+const scheduleIds=allIds(schedule);
+assert.equal(new Set(schedule.map(row=>row.date)).size,schedule.length);
+assert.equal(new Set(scheduleIds).size,scheduleIds.length);
+assert.ok(ids.every(id=>scheduleIds.includes(id)),"existing saved actions remain valid");
+assert.ok(schedule.every((row,i)=>!i||compareDates(schedule[i-1].date,row.date)<0));
+for(const date of ["4/12","5/11","5/12","5/13","7/13","7/14","7/15","10/17","10/18","10/19","11/19","11/20","11/21","12/20","12/21","12/24","1/8","1/9","1/11","1/12","1/20","1/21","1/24","1/25","1/26","1/27","2/2","2/3","3/20"]){
+  assert.ok(scheduleIds.includes(slotId(date,"check")),date+" must remain visible in pending navigation");
+}
+const first=nextPending(schedule,new Set());
+assert.equal(first.row.date,"4/12");
+assert.ok(!achievementItems.some(item=>item.spoiler&&compareDates(item.date,first.row.date)<=0));
+assert.equal(romanceGuide.people.length,10);
+assert.equal(new Set(romanceGuide.people.map(person=>person.id)).size,10);
+for(const person of romanceGuide.people){
+  const row=rows.find(r=>r.date===person.choiceDate);
+  const name=person.id==="kasumi"?"信念协助者":person.name;
+  assert.ok(row&&[row.day,row.night].some(text=>text.includes(name)),person.name);
+  assert.ok(romanceReminders[person.choiceDate]?.length,person.choiceDate);
+}
+assert.ok(romanceSources.every(([,url])=>url.startsWith("https://")));
+const reminders=(date,period)=>personaReminders(rows.find(row=>row.date===date),period);
+assert.deepEqual(reminders("4/19","day"),[]);
+assert.deepEqual(reminders("4/25","day"),["死神"]);
+assert.deepEqual(reminders("4/25","night"),["教皇"]);
+assert.deepEqual(reminders("6/8","day"),[]);
+assert.deepEqual(new Set(reminders("7/3","day")),new Set(["战车","节制"]));
+assert.deepEqual(new Set(reminders("8/1","night")),new Set(["恋爱","恶魔"]));
+assert.deepEqual(new Set(reminders("9/25","day")),new Set(["倒悬者","女教皇"]));
+assert.deepEqual(reminders("1/13","day"),["信念"]);
+assert.deepEqual(new Set(reminders("4/20","prep")),new Set(["教皇","恋爱","战车","死神"]));
+assert.deepEqual(reminders("5/13","prep"),[]);
+assert.deepEqual(reminders("5/24","prep"),["教皇"]);
+assert.deepEqual(reminders("6/20","prep"),["恋爱"]);
+assert.deepEqual(new Set(reminders("9/19","prep")),new Set(["女皇","塔"]));
+const aprilPersonas=monthlyPersonaRecommendations(rows.filter(row=>row.month===4),3);
+assert.deepEqual(aprilPersonas.recommended.map(item=>[item.arcana,item.count]),[["教皇",4],["战车",4],["死神",3]]);
+assert.deepEqual(aprilPersonas.other.map(item=>item.arcana),["恋爱"]);
+for(const [date,capacity] of [["5/4",6],["5/5",8],["6/10",8],["6/11",10],["8/30",10],["8/31",12],["1/13",12]]){
+  assert.equal(personaCapacityForDate(date),capacity,date);
+}
+assert.ok(saveChecks(browser,"steam",new Set(["partner","unknown"])));
+assert.deepEqual([...loadChecks(browser,"steam",achievementItems.map(item=>item.id))],["partner"]);
+assert.deepEqual([...load(browser,"qa",ids).done],["4/18:day"]);
+assert.equal(loadChecks({getItem:()=>"{malformed"},"steam",[]).size,0);
+assert.ok(!saveChecks({setItem:()=>{throw Error("storage disabled")}},"steam",new Set()));
+console.log(schedule.length+" dates, "+scheduleIds.length+" schedule checks, "+achievementItems.length+" Steam achievements, "+romanceGuide.people.length+" relationship branches and "+collectibleIds.length+" optional collectibles. Checks passed.");

@@ -3,12 +3,12 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="按游戏内月份查看 P5R 一周目全 COOP 日程。按白天和晚上勾选，无剧透。">
+  <meta name="description" content="P5R 一周目全 COOP 与 Steam 全成就行动清单。按游戏内日期推进，默认友情线，按进度查看提示。">
   <meta name="theme-color" content="#151515">
-  <title>P5R · 无剧透 COOP 清单</title>
+  <title>P5R · 一周目 COOP 与 Steam 成就清单</title>
   <link rel="icon" type="image/svg+xml" href="./mark.svg">
-  <link rel="stylesheet" href="./style.css?v=2">
-  <script type="module" src="./app.js?v=2"></script>
+  <link rel="stylesheet" href="./style.css?v=5">
+  <script type="module" src="./app.js?v=5"></script>
 </head>
 <body>
   <a class="skip" href="#schedule">跳到日程</a>
@@ -21,14 +21,15 @@
       <div class="hero-body">
         <div class="hero-copy">
           <p class="eyebrow hero-eyebrow"><span aria-hidden="true">★</span> YOUR SPOILER-FREE GUIDE</p>
-          <h1>全 COOP <em>行动清单</em><span class="title-period" aria-hidden="true">.</span></h1>
-          <p class="dek">按游戏内日期推进，勾掉每一个完成的时段。<br>把计划交给清单，尽情享受你的东京生活。</p>
-          <div class="hero-tags" aria-label="清单特点"><span>一周目路线</span><span>白天 / 晚上</span><span>本地保存进度</span></div>
+          <h1>全 COOP <em>与全成就</em><span class="title-period" aria-hidden="true">.</span></h1>
+          <p class="dek">按游戏内日期推进。默认友情线，成就逐项核对。<br>后续日期默认折叠，走到当天再打开。</p>
+          <div class="hero-tags" aria-label="清单特点"><span>一周目路线</span><span>Steam 53 项</span><span>本地保存进度</span></div>
         </div>
-        <section class="total" aria-label="全路线进度">
+        <section class="total" aria-label="日程进度">
           <div class="total-kicker"><span>YOUR PROGRESS</span><span aria-hidden="true">↗</span></div>
-          <div class="total-head"><div><span>全路线进度</span><p id="total-detail">正在读入日程</p></div><strong id="total-num">0%</strong></div>
-          <progress id="total-bar" max="1" value="0" aria-label="全路线进度"></progress>
+          <div class="total-head"><div><span>日程进度</span><p id="total-detail">正在读入日程</p></div><strong id="total-num">0%</strong></div>
+          <progress id="total-bar" max="1" value="0" aria-label="日程进度"></progress>
+          <p class="steam-progress" id="steam-progress">Steam 成就：0 / 53（手动记录）</p>
           <button type="button" id="resume" class="button button-red">继续下一项 <span aria-hidden="true">↗</span></button>
         </section>
       </div>
@@ -42,6 +43,7 @@
         <nav id="months" aria-label="游戏内月份"></nav>
         <div class="side-foot">
           <p class="section-kicker">NEED A HAND?</p>
+          <button type="button" id="achievements-open" class="guide-link">Steam 成就清单 <span aria-hidden="true">↗</span></button>
           <button type="button" id="guide" class="guide-link">行动手册与速查 <span aria-hidden="true">↗</span></button>
           <p id="storage" role="status">进度保存在当前浏览器。</p>
         </div>
@@ -52,6 +54,24 @@
         <div class="month-intro"><p class="eyebrow"><span class="chapter-number" id="chapter-number"></span><span id="phase"></span></p><h2 id="month-title"></h2><p id="month-subtitle"></p></div>
         <div class="metric-wrap"><span>本月进度</span><output class="metric" id="month-progress" aria-label="本月已完成时段"></output></div>
       </header>
+      <section class="persona-guide" aria-labelledby="persona-title">
+        <div class="persona-guide-head">
+          <h3 id="persona-title">本月建议携带的面具属性</h3>
+          <label id="persona-limit-label">推荐格数
+            <select id="persona-capacity" aria-label="建议使用的面具格数">
+              <option value="auto" id="persona-auto">自动</option>
+            </select>
+          </label>
+        </div>
+        <p>放在持有栏即可；没带可能影响后续升阶。「恋爱」是属性，不代表选择恋爱。</p>
+        <ul class="persona-list" id="persona-list" aria-live="polite"></ul>
+        <p class="persona-empty" id="persona-empty" hidden>本月没有需要准备的对应属性。</p>
+        <p class="persona-count-note" id="persona-count-note">按本月日程出现的时段数排序；自动格数按勾选进度估算，可调小以留出空位。</p>
+        <details class="persona-overflow" id="persona-overflow" hidden>
+          <summary id="persona-overflow-summary"></summary>
+          <ul class="persona-list" id="persona-other"></ul>
+        </details>
+      </section>
       <details class="gate" id="month-gate">
         <summary><span>换月前检查</span><span class="gate-count" id="gate-count"></span></summary>
         <ul id="month-checkpoints"></ul>
@@ -78,6 +98,7 @@
           </div>
         </div>
         <p id="jump-error" class="jump-error" role="status" hidden></p>
+        <p class="reveal-note">后续日期默认折叠；完成勾选后会展开下一项。行动前请先读完该时段全部条目。</p>
         <div id="days"></div>
       </section>
       <footer class="footer"><span>P5R / THE PHANTOM LOG · 只列行动，不讲剧情</span><button type="button" id="page-top" class="guide-link">回到章节顶部 ↑</button></footer>
@@ -87,6 +108,17 @@
     <section class="manual-panel">
       <header class="manual-head"><div><p class="eyebrow">随身速查</p><h2 id="manual-title">行动手册</h2></div><button type="button" class="button button-outline" id="close-manual">关闭</button></header>
       <div class="manual-body" id="manual-body"></div>
+    </section>
+  </dialog>
+  <dialog id="achievements" aria-labelledby="achievements-title">
+    <section class="manual-panel">
+      <header class="manual-head"><div><p class="section-kicker">STEAM CHECKLIST</p><h2 id="achievements-title">Steam 成就</h2></div><button type="button" class="button button-outline" id="close-achievements">关闭</button></header>
+      <div class="manual-body">
+        <p>这是手动记录：请在 Steam 确认成就已解锁后再勾选。日程勾选与 Steam 成就分别计算。</p>
+        <p id="achievements-count" role="status"></p>
+        <label class="toggle future-toggle"><input type="checkbox" id="show-future-achievements">显示后续成就（可能包含剧透）</label>
+        <div id="achievement-list"></div>
+      </div>
     </section>
   </dialog>
   <noscript><p class="noscript">请启用 JavaScript 以打开并保存清单。</p></noscript>

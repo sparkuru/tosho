@@ -2,23 +2,38 @@ import {rows as calendar,reference} from "./data.js";
 import {extraDates,hints,routeSources} from "./hints.js";
 import {treasureByDate,treasureSources} from "./treasures.js";
 import {collectiblesByDate,collectibleSources,loadCollectibles,saveCollectibles} from "./collectibles.js";
-import {order,validText,slotId,rowIds,allIds,stats,nextPending,parseDate,load,save} from "./state.js";
+import {achievementItems,achievementStepsByDate,achievementExtraTimeStepIds,achievementSources} from "./achievements.js";
+import {romanceGuide,romanceReminders,romanceSources} from "./romance.js";
+import {compareDates,buildSchedule} from "./schedule.js";
+import {personaReminders,monthlyPersonaRecommendations,personaCapacityForDate} from "./persona-reminders.js";
+import {order,validText,slotId,rowIds,allIds,stats,nextPending,parseDate,load,save,loadChecks,saveChecks} from "./state.js";
 
 const $=id=>document.getElementById(id);
 const key="p5r-coop-checklist-v1";
 const collectiblesKey="p5r-palace-collectibles-v1";
-const rows=[...calendar,...extraDates.map(date=>({date,month:Number(date.split("/")[0]),day:"—",night:"—",prep:"—",info:true}))]
-  .sort((a,b)=>order.indexOf(a.month)-order.indexOf(b.month)||Number(a.date.split("/")[1])-Number(b.date.split("/")[1]));
+const achievementKey="p5r-steam-achievements-v1";
+const personaLimitKey="p5r-persona-recommendation-limit";
+const rows=buildSchedule(calendar,extraDates,hints,achievementStepsByDate,achievementItems);
 const groups=new Map(order.map(m=>[m,rows.filter(r=>r.month===m)]));
 const byDate=new Map(rows.map(r=>[r.date,r]));
 const ids=allIds(rows);
 const monthIds=new Map(order.map(m=>[m,allIds(groups.get(m))]));
+const achievementIds=achievementItems.map(item=>item.id);
+const achievementsByDate=new Map();
+for(const item of achievementItems)achievementsByDate.set(item.date,[...(achievementsByDate.get(item.date)??[]),item]);
 let storage;
 try{storage=window.localStorage}catch{}
+let personaLimit=null;
+try{
+  const saved=storage?.getItem(personaLimitKey);
+  if(saved&&Number.isInteger(Number(saved))&&Number(saved)>=1&&Number(saved)<=12)personaLimit=Number(saved);
+}catch{}
 const state=load(storage,key,ids);
 const collected=loadCollectibles(storage,collectiblesKey);
+const achieved=loadChecks(storage,achievementKey,achievementIds);
+const progressDate=()=>nextPending(rows,state.done)?.row.date??rows.at(-1).date;
 const chapters={
-  4:{phase:"开局",sub:"先立住五维与基础协助者，养成随身带对应面具的习惯。",checks:["4/18 开武见，4/19 见龙司。4/20 进殿堂当天留意面具和资金。","从 4/20 起，赴约前检查对应塔罗牌面具是否在身上。","青汁、植物营养和卢布朗填字可以先做，不占自由时段。"]},
+  4:{phase:"开局",sub:"先立住五维与基础协助者，按路线分批准备对应面具。",checks:["4/18 开武见，4/19 见龙司。4/20 进殿堂当天留意面具和资金。","4/20 起，普通 COOP 按持有对应属性面具计算好感；可以同时保留多种。","青汁、植物营养和卢布朗填字可以先做，不占自由时段。"]},
   5:{phase:"解锁",sub:"开始排有期限的角色，尽早解锁能省时间的协助者。",checks:["牛丼店打工两次后，去涩谷站前找吉田。","按表推进丸喜。川上入门要勇气 3，课堂躲粉笔前可以存档。","力量先开通，后续合成不占白天或晚上的行动时段。"]},
   6:{phase:"铺开",sub:"白天推进可升阶的人，晚上优先留给限时邀约和解锁前置。",checks:["这条路线在 6/27 将丸喜升到 5。","留 ¥100,000 做千早的前置。接到需要调查的短信时，把委托记进清单。","明智前段需要魅力 3、知识 3，按表练五维。"]},
   7:{phase:"腾时间",sub:"集中清挡住升阶的委托，拿到按摩和相性占卜。",checks:["7/5 进印象空间前确认川上、千早的委托都已登记。","本路线 7/8 川上到 MAX。之后能用按摩恢复外出时段就用。","本路线 7/30 千早到 5。看到指定相性占卜时，先占再赴约。"]},
@@ -27,7 +42,9 @@ const chapters={
   10:{phase:"收束",sub:"集中收尾已进入高阶的 COOP，把 11 月留给硬期限与后续角色。",checks:["本路线 10/14 丸喜到 8。月底还没到 8 就在空档补。","有几位会卡在登记委托之后，进印象空间前检查目标是否已经识别。","部分日程有补漏时段，用于追回漏掉的高阶 COOP。"]},
   11:{phase:"硬期限",sub:"优先处理两条不可延后的进度，其他漏项用可补漏时段调整。",checks:["11/5 明智到 8；保守安排不要晚于 11/17。","11/12 丸喜到 9；硬门槛是 11/17。","11/1 集中清已登记委托。关键日期前留一份独立存档。"]},
   12:{phase:"补漏",sub:"用开放时段补遗漏，确认力量和已能完成的 COOP 都到位。",checks:["芳泽先确认已到 5；按 12/18 前达成留出余量。","双子的指定面具与技能最晚按 12/22 晚前交齐。","在进下一阶段前对照满级验收表，不用做 MAX 以后的邀约。"]},
-  1:{phase:"验收",sub:"完成最后几次升阶，核对全员 COOP。",checks:["本路线 1/19 完成最后一个手动 COOP。","友谊线也能升满。无需把升阶后的可选事件计入完成。"]}
+  1:{phase:"验收",sub:"完成最后几次升阶，核对全员 COOP，并继续按日程推进。",checks:["本路线 1/19 完成最后一个手动 COOP。","友谊线也能升满。无需把升阶后的可选事件计入完成。","1/19 不是路线终点，之后还要查看当日提示。"]},
+  2:{phase:"继续",sub:"跟随当天提示完成后续行动。",checks:["按顺序查看关键提醒。","确认未完成的 Steam 成就，不要只看日程进度。"]},
+  3:{phase:"收尾",sub:"继续到结尾，核对 Steam 成就。",checks:["跟随游戏流程至结尾。","Steam 成就以 Steam 实际解锁为准，网页仅作手动记录。"]}
 };
 
 function make(tag,cls,content){
@@ -36,6 +53,20 @@ function make(tag,cls,content){
   if(content!==undefined)x.textContent=content;
   return x;
 }
+for(let n=1;n<=12;n++){
+  const option=make("option","",n+" 格");
+  option.value=String(n);
+  $("persona-capacity").append(option);
+}
+$("persona-capacity").addEventListener("change",event=>{
+  const value=event.currentTarget.value;
+  personaLimit=value==="auto"?null:Number(value);
+  try{
+    if(personaLimit===null)storage?.removeItem(personaLimitKey);
+    else storage?.setItem(personaLimitKey,String(personaLimit));
+  }catch{}
+  renderPersonaGuide();
+});
 const nav=new Map();
 for(const m of order){
   const btn=make("button","month-button");
@@ -54,6 +85,24 @@ function persist(){
   const saved=save(storage,key,state);
   $("storage").textContent=saved?"进度保存在当前浏览器。":"浏览器未启用本地存储，刷新后进度可能丢失。";
 }
+function renderPersonaGuide(){
+  const automatic=personaCapacityForDate(progressDate());
+  $("persona-auto").textContent="自动（"+automatic+" 格）";
+  $("persona-capacity").value=personaLimit===null?"auto":String(personaLimit);
+  const {recommended,other}=monthlyPersonaRecommendations(groups.get(state.month),personaLimit??automatic);
+  const entry=item=>{
+    const li=make("li");
+    li.append(document.createTextNode(item.arcana),make("span","",item.count+" 个时段"));
+    return li;
+  };
+  $("persona-list").replaceChildren(...recommended.map(entry));
+  $("persona-other").replaceChildren(...other.map(entry));
+  $("persona-empty").hidden=recommended.length>0;
+  $("persona-limit-label").hidden=!recommended.length;
+  $("persona-count-note").hidden=!recommended.length;
+  $("persona-overflow").hidden=!other.length;
+  $("persona-overflow-summary").textContent="另外 "+other.length+" 种，按当天提示更换";
+}
 function syncMetrics(){
   for(const [m,{btn,meter}] of nav){
     const s=stats(monthIds.get(m),state.done);
@@ -66,11 +115,13 @@ function syncMetrics(){
   $("total-num").textContent=percent+"%";
   $("total-bar").max=s.total||1;
   $("total-bar").value=s.finished;
-  $("total-detail").textContent="已完成 "+s.finished+" / "+s.total+" 个时段";
+  $("total-detail").textContent="已完成 "+s.finished+" / "+s.total+" 个日程项目";
+  $("steam-progress").textContent="Steam 成就："+achieved.size+" / "+achievementItems.length+"（手动记录）";
   $("resume").disabled=s.finished===s.total;
-  $("resume").textContent=s.finished===s.total?"全部时段已完成":"继续下一项 ↗";
+  $("resume").textContent=s.finished===s.total?"全部日程项目已完成":"继续下一项 ↗";
   const current=stats(monthIds.get(state.month),state.done);
   $("month-progress").value=current.finished+" / "+current.total+" 已完成";
+  renderPersonaGuide();
 }
 
 function renderMonth(){
@@ -122,7 +173,7 @@ function dayBadge(row){
   if(!all.length)return "仅提示";
   const finished=stats(all,state.done).finished;
   if(finished===all.length)return "已完成";
-  return finished?finished+" / "+all.length+" 已完成":all.length+" 个时段";
+  return finished?finished+" / "+all.length+" 已完成":all.length+" 个项目";
 }
 function actionCard(row,k,title,badge){
   const text=row[k];
@@ -144,7 +195,16 @@ function actionCard(row,k,title,badge){
   const content=make("div");
   content.append(make("span","slot-name",title));
   const actions=make("span","slot-text");
-  for(const segment of text.split("；"))if(segment.trim())actions.append(make("span",segment==="可补漏"?"flexible":"",segment));
+  const steps=row.steps.filter(step=>step.period===k);
+  let flexible=false;
+  for(const segment of text.split("；")){
+    if(segment.trim()==="可补漏"){flexible=true;continue;}
+    if(segment.trim())actions.append(make("span","",segment));
+  }
+  const personas=personaReminders(row,k);
+  if(personas.length)actions.append(make("span","persona-reminder","本时段对应面具："+personas.join("、")+"（持有即可）"));
+  for(const step of steps)actions.append(make("span","plan-step","成就行动："+step.text));
+  if(flexible&&!steps.some(step=>achievementExtraTimeStepIds.has(step.id)))actions.append(make("span","flexible",steps.length?"完成不耗时事项后，可补漏或自由活动。":"可补漏"));
   content.append(actions);
   label.append(box,content);
   box.addEventListener("change",()=>{
@@ -153,17 +213,20 @@ function actionCard(row,k,title,badge){
     badge.textContent=dayBadge(row);
     persist();
     syncMetrics();
-    if(state.pending&&rowIds(row).every(i=>state.done.has(i))){
-      const following=[...$("days").querySelectorAll("input[type=checkbox]")].filter(x=>!x.checked).find(x=>x.closest(".day")!==label.closest(".day"));
+    if(state.pending&&rowIds(row).every(i=>state.done.has(i))&&!(achievementsByDate.get(row.date)??[]).some(item=>!achieved.has(item.id))){
+      const following=[...$("days").querySelectorAll("input[data-slot]")].filter(x=>!x.checked).find(x=>x.closest(".day")!==label.closest(".day"));
       const next=following?.dataset.slot;
       renderDays();
-      if(next){[...$("days").querySelectorAll("input[type=checkbox]")].find(x=>x.dataset.slot===next)?.focus({preventScroll:true});}
+      if(next){[...$("days").querySelectorAll("input[data-slot]")].find(x=>x.dataset.slot===next)?.focus({preventScroll:true});}
       else $("pending").focus({preventScroll:true});
-    }
+    }else openCurrentDay();
   });
   return label;
 }
 function dateId(date){return "day-"+date.replace("/","-");}
+function displayPersonName(name){
+  return compareDates(progressDate(),"1/13")>=0?name.replace("芳泽霞","信念协助者"):name;
+}
 function makeHint(info){
   const wrap=make("details","route-hint");
   wrap.append(make("summary","",info.title));
@@ -252,9 +315,76 @@ function makeCollection(info){
   wrap.append(content);
   return wrap;
 }
+function achievementEntry(item){
+  const li=make("li","steam-item"+(achieved.has(item.id)?" is-done":""));
+  const label=make("label");
+  const box=make("input");
+  box.type="checkbox";
+  box.checked=achieved.has(item.id);
+  box.dataset.achievementId=item.id;
+  box.setAttribute("aria-label",item.title+"已在 Steam 解锁");
+  label.append(box,make("span","",item.title));
+  li.append(label,make("p","",item.description));
+  box.addEventListener("change",()=>{
+    if(box.checked)achieved.add(item.id);else achieved.delete(item.id);
+    const saved=saveChecks(storage,achievementKey,achieved);
+    for(const other of document.querySelectorAll("input[data-achievement-id]")){
+      if(other.dataset.achievementId===item.id){
+        other.checked=box.checked;
+        other.closest(".steam-item")?.classList.toggle("is-done",box.checked);
+      }
+    }
+    if(!saved)$("storage").textContent="成就勾选暂时无法写入本地存储。";
+    syncMetrics();
+    $("achievements-count").textContent="已记录 "+achieved.size+" / "+achievementItems.length+" 项；以 Steam 实际解锁为准。";
+    if(state.pending)renderDays();
+  });
+  return li;
+}
+function makeAchievementDay(items){
+  const wrap=make("details","steam-day");
+  wrap.append(make("summary","","Steam 成就检查 · "+items.length+" 项"));
+  const list=make("ul","steam-list");
+  for(const item of items)list.append(achievementEntry(item));
+  wrap.append(make("p","collection-note","建议在此时检查；只在 Steam 实际解锁后勾选。"),list);
+  return wrap;
+}
+function makeDayReminders(row){
+  const reminders=romanceReminders[row.date]??[],steps=row.steps.filter(step=>step.period==="any");
+  if(!reminders.length&&!steps.length)return null;
+  const wrap=make("div","day-reminders");
+  for(const reminder of reminders){
+    const card=make("div","day-reminder");
+    card.append(make("strong","",reminder.title),make("p","",reminder.text));
+    wrap.append(card);
+  }
+  const people=romanceGuide.people.filter(person=>person.choiceDate===row.date);
+  if(people.length){
+    const detail=make("details","route-solution");
+    detail.append(make("summary","","查看今天的友情与恋人选项"));
+    for(const person of people){
+      const content=make("div","route-content");
+      content.append(make("strong","",displayPersonName(person.name)),make("p","","友情："+person.friend),make("p","","恋人："+person.romance),make("p","","前置："+person.prerequisite),make("p","",person.note));
+      detail.append(content);
+    }
+    wrap.append(detail);
+  }
+  for(const step of steps){
+    const card=make("div","day-reminder");
+    card.append(make("strong","","当日成就行动"),make("p","",step.text));
+    wrap.append(card);
+  }
+  return wrap;
+}
+function openCurrentDay(){
+  const current=nextPending(rows,state.done)?.row;
+  if(current?.month!==state.month)return;
+  const reveal=$(dateId(current.date))?.querySelector(".day-reveal");
+  if(reveal)reveal.open=true;
+}
 function renderDays(){
   const candidates=groups.get(state.month);
-  const visible=state.pending?candidates.filter(row=>rowIds(row).some(i=>!state.done.has(i))):candidates;
+  const visible=state.pending?candidates.filter(row=>rowIds(row).some(i=>!state.done.has(i))||(achievementsByDate.get(row.date)??[]).some(item=>!achieved.has(item.id))):candidates;
   $("shown").textContent=visible.length+" 天";
   const fragment=document.createDocumentFragment();
   for(const row of visible){
@@ -266,28 +396,48 @@ function renderDays(){
     const badge=make("p","done-date",dayBadge(row)); 
     left.append(date,badge);
     const body=make("div","day-body");
+    const reveal=make("details","day-reveal");
+    reveal.open=compareDates(row.date,progressDate())<=0;
+    reveal.append(make("summary","","当天行动与提示"));
+    const content=make("div","day-content");
+    const reminders=makeDayReminders(row);
+    if(reminders)content.append(reminders);
+    if(hints[row.date]?.critical){
+      const important=makeHint(hints[row.date]);
+      important.open=true;
+      content.append(important);
+    }
     const slots=make("div","slots");
-    if(rowIds(row).length){
+    if(validText(row.day)||validText(row.night)){
       slots.append(actionCard(row,"day","白天",badge),actionCard(row,"night","晚上",badge));
-      body.append(slots);
-    } else {
-      body.append(make("p","day-note",row.info?"仅作路线提示，不计入 COOP 勾选。":"当天无需要勾选的时段。"));
+      content.append(slots);
+    } else if(!validText(row.check)){
+      content.append(make("p","day-note",row.info?"本日为进度或成就提示。":"当天无需要勾选的行动时段。"));
     }
     if(validText(row.prep)){
       const d=make("details","day-details");
+      d.open=true;
       d.append(make("summary","","课堂、准备与自动进度"));
       const list=make("ul");
       for(const item of row.prep.split("；"))if(item.trim())list.append(make("li","",item));
       d.append(list);
-      body.append(d);
+      content.append(d);
     }
-    if(hints[row.date])body.append(makeHint(hints[row.date]));
-    if(treasureByDate[row.date])body.append(makeTreasure(treasureByDate[row.date]));
-    if(collectiblesByDate[row.date])body.append(makeCollection(collectiblesByDate[row.date]));
+    if(validText(row.check)){
+      const checkpoint=actionCard(row,"check","当天进度确认",badge);
+      checkpoint.classList.add("day-check");
+      content.append(checkpoint);
+    }
+    if(hints[row.date]&&!hints[row.date].critical)content.append(makeHint(hints[row.date]));
+    if(treasureByDate[row.date])content.append(makeTreasure(treasureByDate[row.date]));
+    if(collectiblesByDate[row.date])content.append(makeCollection(collectiblesByDate[row.date]));
+    if(achievementsByDate.has(row.date))content.append(makeAchievementDay(achievementsByDate.get(row.date)));
+    reveal.append(content);
+    body.append(reveal);
     card.append(left,body);
     fragment.append(card);
   }
-  if(!visible.length)fragment.append(make("p","empty","本月没有未完成的时段。关闭「只看未完成」可回看原日程。"));
+  if(!visible.length)fragment.append(make("p","empty","本月没有未完成的日程或成就检查。关闭「只看未完成」可回看。"));
   $("days").replaceChildren(fragment);
 }
 
@@ -308,6 +458,8 @@ function jump(date,slot=null,openHint=false){
   const day=$(id);
   if(day){
     day.dataset.focused="true";
+    const reveal=day.querySelector(".day-reveal");
+    if(reveal)reveal.open=true;
     const hint=day.querySelector(openHint==="collection"?".route-collection":".route-hint");
     if(openHint&&hint)hint.open=true;
     day.scrollIntoView({block:"start",behavior:"auto"});
@@ -332,7 +484,7 @@ $("jump-form").addEventListener("submit",e=>{
 });
 $("jump-input").addEventListener("input",clearError);
 $("resume").addEventListener("click",()=>{
-  const next=nextPending(groups.get(state.month),state.done)||nextPending(rows,state.done);
+  const next=nextPending(rows,state.done);
   if(next)jump(next.row.date,next.key);
 });
 $("page-top").addEventListener("click",()=>$("schedule").scrollIntoView({block:"start"}));
@@ -354,21 +506,80 @@ function makeTable(headers,entries){
   table.append(head,body);
   return table;
 }
+function firstMention(name){
+  const row=calendar.find(r=>[r.prep,r.day,r.night].some(value=>value.includes(name)));
+  return row?.date??null;
+}
+function hasAppeared(name){
+  const date=firstMention(name);
+  return date!==null&&compareDates(date,progressDate())<=0;
+}
+function addPersonGuide(parent,person){
+  const detail=make("details","character");
+  detail.append(make("summary","",displayPersonName(person.name)+" · "+person.arcana));
+  const list=make("ul");
+  for(const text of ["本表开始培养："+person.start,"本表关系选择："+person.choiceDate,"友情："+person.friend,"恋人："+person.romance,"提前前置："+person.prerequisite,person.note])list.append(make("li","",text));
+  detail.append(list);
+  parent.append(detail);
+}
+function addSourceSection(title,sources){
+  const section=manualSection(title);
+  for(const [name,url] of sources){
+    const line=make("p"),link=make("a","",name);
+    link.href=url;link.target="_blank";link.rel="noopener noreferrer";
+    line.append(link);
+    section.append(line);
+  }
+}
 function renderManual(){
-  $("manual-body").append(make("p","","日期是游戏内日期。箭头后是当天要升到的 Rank。友情线一样能升满，不必为了本清单选恋爱。"));
+  $("manual-body").replaceChildren();
+  $("manual-body").append(
+    make("p","","日期是游戏内日期。箭头后是当天要升到的 Rank。本表默认友情；Steam 恋爱成就有存档后读档的做法。"),
+    make("p","","「带某属性面具」是指放在主角的持有栏中，不必装备或每天重新召唤，登记在全书里不算持有。日程按大多数 COOP 互动有对应属性加成计算；不带仍能互动，但之后可能无法按时升阶。每日时段和月度推荐会提示属性。「恋爱」是塔罗属性名称，不代表必须选恋爱关系。"),
+    make("p","","力量、月亮、太阳及剧情自动推进的 COOP，升级无需专门携带对应面具；相性占卜按占卜对象的属性计算。")
+  );
   const quick=manualSection("进度没对上时");
   const notes=make("ul");
   for(const note of reference.notes)notes.append(make("li","",note));
   quick.append(notes);
+  const romance=manualSection("友情与恋人：何时决定");
+  const relationshipNotes=make("ul");
+  for(const note of romanceGuide.general)relationshipNotes.append(make("li","",note));
+  romance.append(relationshipNotes,make("p","collection-note","根据已勾选的日程进度显示已开展的对象；展开后续对象可能涉及尚未遇到的人物。"));
+  const known=romanceGuide.people.filter(person=>compareDates(person.start,progressDate())<=0);
+  const futurePeople=romanceGuide.people.filter(person=>compareDates(person.start,progressDate())>0);
+  for(const person of known)addPersonGuide(romance,person);
+  if(futurePeople.length){
+    const future=make("details","character");
+    future.append(make("summary","","查看尚未开展的对象（可能剧透）"));
+    for(const person of futurePeople)addPersonGuide(future,person);
+    romance.append(future);
+  }
   const end=manualSection("满级验收");
-  end.append(makeTable(["牌面","角色","本路线目标"],reference.max));
+  end.append(make("p","collection-note","先显示日程中已出现的角色。"));
+  const displayMax=entries=>entries.map(([arcana,name,date])=>[arcana,displayPersonName(name),date]);
+  end.append(makeTable(["牌面","角色","本路线目标"],displayMax(reference.max.filter(row=>hasAppeared(row[1])))));
+  const laterMax=reference.max.filter(row=>!hasAppeared(row[1]));
+  if(laterMax.length){
+    const future=make("details","character");
+    future.append(make("summary","","查看其余角色（可能剧透）"),makeTable(["牌面","角色","本路线目标"],displayMax(laterMax)));
+    end.append(future);
+  }
   const choices=manualSection("升阶选项序号（友情）");
-  choices.append(make("p","","每个数字是一次提问中从上到下的选项位置。「☎」表示后续电话。"));
-  for(const c of reference.choices){
+  choices.append(make("p","","每个数字是一次提问中从上到下的选项位置。「☎」表示后续电话。先显示日程中已出现的角色。"));
+  function addChoices(parent,c){
     const item=make("details","character");
-    item.append(make("summary","",c.name));
+    item.append(make("summary","",displayPersonName(c.name)));
     item.append(makeTable(["升到","选项序号"],c.ranks));
-    choices.append(item);
+    parent.append(item);
+  }
+  for(const c of reference.choices.filter(c=>hasAppeared(c.name.split(/[（(]/)[0])))addChoices(choices,c);
+  const laterChoices=reference.choices.filter(c=>!hasAppeared(c.name.split(/[（(]/)[0]));
+  if(laterChoices.length){
+    const future=make("details","character");
+    future.append(make("summary","","查看其余角色（可能剧透）"));
+    for(const c of laterChoices)addChoices(future,c);
+    choices.append(future);
   }
   const fusion=manualSection("双子力量合成清单");
   fusion.append(makeTable(["阶","面具","必备技能"],reference.fusion));
@@ -406,11 +617,33 @@ function renderManual(){
     line.append(a);
     collectibleRefs.append(line);
   }
+  addSourceSection("Steam 成就资料（外部原文可能有剧透）",achievementSources);
+  addSourceSection("友情与恋爱资料（外部原文可能有剧透）",romanceSources);
 }
-renderManual();
-$("guide").addEventListener("click",()=>$("manual").showModal());
+$("guide").addEventListener("click",()=>{renderManual();$("manual").showModal()});
 $("close-manual").addEventListener("click",()=>$("manual").close());
 $("manual").addEventListener("click",e=>{if(e.target===$("manual"))$("manual").close()});
+
+function renderAchievements(){
+  const showFuture=$("show-future-achievements").checked;
+  const visible=achievementItems.filter(item=>showFuture||achieved.has(item.id)||compareDates(item.date,progressDate())<=0);
+  const target=$("achievement-list");
+  target.replaceChildren();
+  $("achievements-count").textContent="已记录 "+achieved.size+" / "+achievementItems.length+" 项；以 Steam 实际解锁为准。";
+  if(visible.length<achievementItems.length)target.append(make("p","collection-note","还有 "+(achievementItems.length-visible.length)+" 项将在日程推进后显示。"));
+  for(const category of [...new Set(achievementItems.map(item=>item.category))]){
+    const items=visible.filter(item=>item.category===category);
+    if(!items.length)continue;
+    target.append(make("h3","steam-category",category));
+    const list=make("ul","steam-list");
+    for(const item of items)list.append(achievementEntry(item));
+    target.append(list);
+  }
+}
+$("achievements-open").addEventListener("click",()=>{renderAchievements();$("achievements").showModal()});
+$("close-achievements").addEventListener("click",()=>$("achievements").close());
+$("achievements").addEventListener("click",e=>{if(e.target===$("achievements"))$("achievements").close()});
+$("show-future-achievements").addEventListener("change",renderAchievements);
 
 const initial=location.hash.match(/^#day-(\d+)-(\d+)$/);
 if(!initial||!jump(initial[1]+"/"+initial[2])){renderMonth();persist()}

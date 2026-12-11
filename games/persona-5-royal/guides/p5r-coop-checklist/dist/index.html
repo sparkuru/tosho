@@ -4,47 +4,53 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="按游戏内月份查看 P5R 一周目全 COOP 日程。按白天和晚上勾选，无剧透。">
-  <meta name="theme-color" content="#111112">
+  <meta name="theme-color" content="#151515">
   <title>P5R · 无剧透 COOP 清单</title>
   <link rel="icon" type="image/svg+xml" href="./mark.svg">
-  <link rel="stylesheet" href="./style.css">
-  <script type="module" src="./app.js"></script>
+  <link rel="stylesheet" href="./style.css?v=2">
+  <script type="module" src="./app.js?v=2"></script>
 </head>
 <body>
   <a class="skip" href="#schedule">跳到日程</a>
   <header class="hero">
     <div class="hero-inner">
-      <div class="brand"><img src="./mark.svg" width="36" height="36" alt=""><span>PERSONA 5 ROYAL</span><span class="brand-divider"></span><span class="brand-cn">一周目行动手册</span></div>
+      <div class="brand">
+        <div class="brand-name"><img src="./mark.svg" width="36" height="36" alt=""><span>PERSONA 5 ROYAL<small>THE PHANTOM LOG</small></span></div>
+        <span class="brand-edition">一周目行动手册 <span aria-hidden="true"> / </span> NO SPOILERS</span>
+      </div>
       <div class="hero-body">
-        <div>
-          <p class="eyebrow hero-eyebrow"><span></span> 无剧透日程</p>
-          <h1>全 COOP <em>行动清单</em></h1>
-          <p class="dek">按游戏内日期推进。做完白天或晚上的安排，就勾掉那个时段。</p>
+        <div class="hero-copy">
+          <p class="eyebrow hero-eyebrow"><span aria-hidden="true">★</span> YOUR SPOILER-FREE GUIDE</p>
+          <h1>全 COOP <em>行动清单</em><span class="title-period" aria-hidden="true">.</span></h1>
+          <p class="dek">按游戏内日期推进，勾掉每一个完成的时段。<br>把计划交给清单，尽情享受你的东京生活。</p>
+          <div class="hero-tags" aria-label="清单特点"><span>一周目路线</span><span>白天 / 晚上</span><span>本地保存进度</span></div>
         </div>
         <section class="total" aria-label="全路线进度">
-          <div class="total-head"><span>全路线进度</span><strong id="total-num">0%</strong></div>
+          <div class="total-kicker"><span>YOUR PROGRESS</span><span aria-hidden="true">↗</span></div>
+          <div class="total-head"><div><span>全路线进度</span><p id="total-detail">正在读入日程</p></div><strong id="total-num">0%</strong></div>
           <progress id="total-bar" max="1" value="0" aria-label="全路线进度"></progress>
-          <p id="total-detail">正在读入日程</p>
-          <button type="button" id="resume" class="button button-red">继续下一项</button>
+          <button type="button" id="resume" class="button button-red">继续下一项 <span aria-hidden="true">↗</span></button>
         </section>
       </div>
     </div>
+    <div class="hero-stamp" aria-hidden="true">TAKE<br>YOUR<br>TIME<span>✦</span></div>
   </header>
   <div class="layout">
     <aside class="sidebar" aria-label="行动手册导航">
       <div class="side-sticky">
-        <div class="side-header"><h2>章节目录</h2><span>按月份</span></div>
+        <div class="side-header"><div><p class="section-kicker">THE JOURNEY</p><h2>章节目录</h2></div><span>按月份</span></div>
         <nav id="months" aria-label="游戏内月份"></nav>
         <div class="side-foot">
-          <button type="button" id="guide" class="guide-link">行动手册与速查</button>
+          <p class="section-kicker">NEED A HAND?</p>
+          <button type="button" id="guide" class="guide-link">行动手册与速查 <span aria-hidden="true">↗</span></button>
           <p id="storage" role="status">进度保存在当前浏览器。</p>
         </div>
       </div>
     </aside>
     <main id="schedule" tabindex="-1">
       <header class="month-heading">
-        <div><p class="eyebrow" id="phase"></p><h2 id="month-title"></h2><p id="month-subtitle"></p></div>
-        <output class="metric" id="month-progress" aria-label="本月已完成时段"></output>
+        <div class="month-intro"><p class="eyebrow"><span class="chapter-number" id="chapter-number"></span><span id="phase"></span></p><h2 id="month-title"></h2><p id="month-subtitle"></p></div>
+        <div class="metric-wrap"><span>本月进度</span><output class="metric" id="month-progress" aria-label="本月已完成时段"></output></div>
       </header>
       <details class="gate" id="month-gate">
         <summary><span>换月前检查</span><span class="gate-count" id="gate-count"></span></summary>
@@ -61,7 +67,7 @@
       </details>
       <section class="agenda" aria-label="每日行动">
         <div class="toolbar">
-          <div class="toolbar-title"><h3>逐日清单</h3><span id="shown"></span></div>
+          <div class="toolbar-title"><div><p class="section-kicker">THE DAILY PLAN</p><h3>逐日清单 <span id="shown"></span></h3></div></div>
           <div class="tools">
             <form id="jump-form" class="jump" novalidate>
               <label class="sr-only" for="jump-input">游戏内日期</label>
@@ -74,7 +80,7 @@
         <p id="jump-error" class="jump-error" role="status" hidden></p>
         <div id="days"></div>
       </section>
-      <footer class="footer"><span>P5R · 只列行动，不讲剧情</span><button type="button" id="page-top" class="guide-link">回到章节顶部</button></footer>
+      <footer class="footer"><span>P5R / THE PHANTOM LOG · 只列行动，不讲剧情</span><button type="button" id="page-top" class="guide-link">回到章节顶部 ↑</button></footer>
     </main>
   </div>
   <dialog id="manual" aria-labelledby="manual-title">

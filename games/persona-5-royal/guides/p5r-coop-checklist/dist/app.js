@@ -68,13 +68,14 @@ function syncMetrics(){
   $("total-bar").value=s.finished;
   $("total-detail").textContent="已完成 "+s.finished+" / "+s.total+" 个时段";
   $("resume").disabled=s.finished===s.total;
-  $("resume").textContent=s.finished===s.total?"全部时段已完成":"继续下一项";
+  $("resume").textContent=s.finished===s.total?"全部时段已完成":"继续下一项 ↗";
   const current=stats(monthIds.get(state.month),state.done);
   $("month-progress").value=current.finished+" / "+current.total+" 已完成";
 }
 
 function renderMonth(){
   const m=state.month,c=chapters[m];
+  $("chapter-number").textContent="CHAPTER "+String(order.indexOf(m)+1).padStart(2,"0");
   $("phase").textContent=c.phase;
   $("month-title").textContent=m+" 月行动";
   $("month-subtitle").textContent=c.sub;
@@ -119,7 +120,9 @@ function switchMonth(m,scroll){
 function dayBadge(row){
   const all=rowIds(row);
   if(!all.length)return "仅提示";
-  return stats(all,state.done).finished===all.length?"已完成":"";
+  const finished=stats(all,state.done).finished;
+  if(finished===all.length)return "已完成";
+  return finished?finished+" / "+all.length+" 已完成":all.length+" 个时段";
 }
 function actionCard(row,k,title,badge){
   const text=row[k];

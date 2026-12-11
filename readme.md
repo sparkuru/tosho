@@ -14,7 +14,7 @@
 - 每个游戏目录至少有一个 `README.md`，作为该游戏的入口和内容索引
 - 新增内容时从 `templates/` 复制对应的骨架
 
-## 导航
+## route
 
 | 路径 | 内容 |
 | --- | --- |
@@ -24,7 +24,7 @@
 | `tools/` | 跨游戏的小工具 |
 | `archive/` | 原始压缩包和迁移备份；不入库 |
 
-## 游戏索引
+## index
 
 | 游戏 | 目录 | 内容 |
 | --- | --- | --- |
@@ -36,7 +36,7 @@
 | 求生之路 2 / Left 4 Dead 2 | [left-4-dead-2](games/left-4-dead-2/README.md) | 专用服务器脚本 |
 | 叛乱 / Insurgency | [insurgency](games/insurgency/README.md) | 专用服务器配置与启动脚本 |
 
-## 新增一个游戏
+## append
 
 ```bash
 cp -a templates/game games/<slug>
@@ -44,3 +44,8 @@ cp -a templates/game games/<slug>
 ```
 
 约定见 [docs/conventions.md](docs/conventions.md)
+
+## refer
+
+1. awesome design, https://github.com/VoltAgent/awesome-design-md.git
+2. 

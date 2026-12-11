@@ -1,0 +1,304 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="《荒野大镖客 2》无剧透章节清单，从第一章到尾声，跟踪剧情支线、装备、营地与探索。">
+<title>荒野大镖客 2 · 无剧透章节清单</title>
+<style>
+:root{color-scheme:light;--paper:#eee8db;--card:#fbf7ef;--ink:#27241f;--muted:#62584c;--line:#d9cdba;--red:#982d28;--dark:#27211e;--cream:#f6ecdb;--gold:#e4b882;--key:#76302b;--key-bg:#f5e2dc;--rec:#4d4e24;--rec-bg:#efebd4;--opt:#484c47;--opt-bg:#e7e9e3}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:1rem/1.55 system-ui,"PingFang SC","Microsoft YaHei",sans-serif}
+button,input{font:inherit}
+button{cursor:pointer}
+button:focus-visible,input:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #a74028;outline-offset:3px}
+[hidden]{display:none!important}
+.wrap{width:min(1180px,calc(100% - 64px));margin-inline:auto}
+.hero{background:var(--dark);color:var(--cream);border-top:7px solid var(--red);border-bottom:4px solid #b55a41}
+.hero-in{display:grid;grid-template-columns:minmax(0,1fr) 275px;gap:48px;align-items:end;padding:35px 0 34px}
+.kicker{color:var(--gold);font-size:.79rem;font-weight:800;letter-spacing:.18em;margin:0 0 9px}
+h1,h2,h3,p{margin-top:0}
+h1{font-size:clamp(1.95rem,5vw,3.6rem);line-height:1.10;margin-bottom:13px;letter-spacing:-.045em}
+.hero p:last-child{margin:0;color:#dfd0bf}
+.total{border:1px solid #695145;border-left:3px solid var(--gold);padding:15px 17px;background:#302622}
+.total p{display:flex;align-items:baseline;justify-content:space-between}
+.total strong{color:var(--cream);font-size:1.24rem;font-variant-numeric:tabular-nums}
+.bar{background:#514138;height:6px;margin:9px 0 0;border-radius:3px;overflow:hidden}
+.bar>span{display:block;background:var(--gold);width:0;height:100%;transition:width .2s}
+.layout{display:grid;grid-template-columns:230px minmax(0,1fr);gap:32px;align-items:start;padding-block:30px 42px}
+.sidebar{position:sticky;top:20px}
+.sidebar h2{font-size:.8rem;letter-spacing:.14em;color:var(--muted);margin:0 0 9px}
+.chapter-menu{display:grid;gap:5px}
+.chapter-btn{width:100%;display:flex;align-items:center;gap:8px;text-align:left;background:transparent;border:1px solid transparent;color:var(--ink);padding:9px 11px;border-radius:4px}
+.chapter-btn:hover{background:#e6ddcd}
+.chapter-btn[aria-current=true]{background:var(--red);color:#fff9f0;border-color:var(--red)}
+.chapter-btn small{font-size:.8rem;margin-left:auto;font-variant-numeric:tabular-nums;white-space:nowrap}
+.chapter-btn:not([aria-current=true]) small{color:var(--muted)}
+.legend{border-top:1px solid var(--line);margin:17px 0 0;padding-top:14px;display:grid;gap:8px}
+.legend div{display:flex;align-items:center;gap:9px;color:var(--muted);font-size:.83rem}
+.badge{display:inline-block;border-radius:3px;font-size:.75rem;font-weight:750;line-height:1.45;padding:3px 7px;white-space:nowrap}
+.badge.key{color:var(--key);background:var(--key-bg)}
+.badge.rec{color:var(--rec);background:var(--rec-bg)}
+.badge.opt{color:var(--opt);background:var(--opt-bg)}
+.intro{border-bottom:1px solid var(--line);padding:0 0 14px;display:flex;justify-content:space-between;align-items:end;gap:14px}
+.intro h2{font-size:clamp(1.65rem,4vw,2.4rem);letter-spacing:-.04em;line-height:1.18;margin:0 0 6px}
+.intro p{margin:0;color:var(--muted)}
+.intro output{color:var(--red);white-space:nowrap;font-weight:750;padding-bottom:2px}
+.eyebrow{font-size:.76rem;font-weight:800;letter-spacing:.12em;color:var(--red)!important;margin-bottom:5px!important}
+.filters{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;padding:13px 0}
+.levels{display:flex;flex-wrap:wrap;gap:5px}
+.levels button{background:transparent;color:var(--muted);border:1px solid #c9bca7;border-radius:4px;padding:5px 10px;font-size:.87rem}
+.levels button:hover{background:#e8dfcf}
+.levels button[aria-pressed=true]{background:#3e322b;color:#fff9ef;border-color:#3e322b}
+.pending{display:flex;align-items:center;gap:6px;font-size:.87rem;color:var(--muted)}
+input[type=checkbox]{accent-color:var(--red)}
+ol{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.task{background:var(--card);border:1px solid var(--line);border-left:3px solid #c3b69d;border-radius:4px}
+.task[data-level=key]{border-left-color:var(--red)}
+.task.done{background:#ebe5d8;border-left-color:#a89d89}
+.task.done .task-name{text-decoration:line-through;text-decoration-thickness:1px;color:var(--muted)}
+.task label{display:grid;grid-template-columns:23px minmax(0,1fr);gap:12px;padding:13px 15px;cursor:pointer}
+.task label:hover{background:#642c0e08}
+.task label>input{width:20px;height:20px;margin:2px 0 0;cursor:pointer}
+.task-main{min-width:0}
+.task-heading{display:flex;align-items:center;flex-wrap:wrap;gap:6px 9px}
+.task-name{font-weight:780;font-size:1.06rem}
+.task-note{display:block;color:#3f382e;margin-top:5px}
+.task-meta{display:flex;flex-wrap:wrap;gap:2px 12px;color:var(--muted);font-size:.84rem;margin-top:6px}
+.task-meta b{font-weight:750}
+.empty{padding:29px;text-align:center;border:1px dashed #cabcaa;color:var(--muted);border-radius:4px}
+.tail{border-top:1px solid var(--line);margin-top:20px;padding-top:13px;color:var(--muted);font-size:.87rem}
+.tail summary{cursor:pointer;font-weight:750}
+.tail li{margin:3px 0}
+.tail a{color:var(--key);text-underline-offset:3px}
+#notice{font-size:.84rem;margin:7px 0 0;color:var(--muted)}
+@media(max-width:780px){.wrap{width:calc(100% - 34px)}.hero-in{grid-template-columns:1fr;gap:17px;padding-block:25px}.total{max-width:380px}.layout{display:block;padding-top:19px}.sidebar{position:static;margin-bottom:22px}.chapter-menu{grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}.chapter-btn{background:#e8dfcf;border-color:var(--line);padding:6px 5px;display:grid;gap:0;text-align:center;font-size:.86rem}.chapter-btn small{margin:0}.chapter-btn .chapter-theme{display:none}.legend{display:none}}
+@media(max-width:420px){.wrap{width:calc(100% - 24px)}.task label{padding:11px 10px;gap:9px}.intro{align-items:start}.intro output{padding-top:24px}.levels button{padding:5px 8px}}
+@media(prefers-reduced-motion:reduce){.bar>span{transition:none}}
+</style>
+<link rel="stylesheet" href="field-map.css">
+<link rel="stylesheet" href="chapter-route.css">
+</head>
+<body>
+<header class="hero">
+  <div class="wrap hero-in">
+    <div><p class="kicker">故事模式 / 无剧透</p><h1>荒野大镖客 2<br>章节清单</h1><p>按章查看剧情支线、装备和探索。只给接法、地点和时机，不讲剧情结果。</p></div>
+    <div class="total"><p><span>清单进度</span><strong id="total"></strong></p><div class="bar" id="bar" role="progressbar" aria-label="清单进度" aria-valuemin="0" aria-valuemax="100"><span></span></div></div>
+  </div>
+</header>
+<div class="wrap layout">
+<aside class="sidebar">
+  <h2>章节目录</h2><nav class="chapter-menu" aria-label="章节" id="nav"></nav>
+  <div class="legend" aria-label="重要度说明"><div><span class="badge key">优先</span>限时剧情或主要进度</div><div><span class="badge rec">推荐</span>有用，但不必卡进度</div><div><span class="badge opt">选做</span>只为成就、收藏或个人兴趣</div></div>
+</aside>
+<main>
+  <div class="intro"><div><p class="eyebrow" id="chapter-label"></p><h2 id="heading"></h2><p id="subtitle"></p></div><output id="chapter-progress" aria-label="本章清单进度" aria-live="polite"></output></div>
+  <section class="route" aria-label="换章前检查和任务顺序">
+    <div class="route-top"><h3>换章前检查</h3><p id="route-tip"></p><output id="route-status" aria-live="polite"></output></div>
+    <div class="route-body">
+      <details class="route-disclosure" id="route-gate-details"><summary>展开换章任务与较早的截止点 <small>仅任务名</small></summary><div class="route-gate" id="route-gate"></div></details>
+      <div id="route-reminders" class="route-reminders"></div>
+      <details class="route-disclosure" open><summary>本章推荐顺序 <small>按解锁和时限分段</small></summary><ol class="route-steps" id="route-steps"></ol></details>
+      <details class="route-disclosure" id="route-main-details"><summary>任务名索引 <small>含主线与可选剧情，默认折叠</small></summary><div class="route-list"><p>英文名便于对照。并行主线并非固定顺序，请以当时出现的黄标为准。不含所有陌生人和地图收集。</p><ol id="route-main"></ol></div></details>
+    </div>
+  </section>
+  <details class="fieldmap" id="field-map" open>
+    <summary><span>本章地标地图 <small id="map-size"></small></span></summary>
+    <div class="mapstage" id="mapstage" aria-label="地标位置示意"></div>
+    <div class="map-index" id="map-index" aria-label="地标索引"></div>
+    <section class="map-info" id="map-info" aria-live="polite" aria-label="地标详情"></section>
+    <p class="map-foot" id="map-foot">点标记或地名看地点与相关任务。地图是方位示意，不是路线图，最终以游戏内标记为准。</p>
+    <div class="map-nopins" id="map-nopins" hidden>本章地点不提前揭晓。进入后跟游戏内任务标记，下面的任务卡保留当地找法。</div>
+  </details>
+  <div class="filters">
+    <div class="levels" aria-label="按重要度筛选" id="levels">
+      <button type="button" data-filter="all" aria-pressed="true">全部</button><button type="button" data-filter="key" aria-pressed="false">优先</button><button type="button" data-filter="rec" aria-pressed="false">推荐</button><button type="button" data-filter="opt" aria-pressed="false">选做</button>
+    </div>
+    <label class="pending"><input id="pending" type="checkbox"> 只看未完成</label>
+  </div>
+  <ol id="tasks" aria-label="本章任务"></ol><p id="empty" class="empty" hidden>当前筛选没有项目。</p>
+  <footer class="tail"><p id="notice">点击任务行即可勾选。进度自动留在当前浏览器，不与游戏存档同步。</p><details><summary>怎么看重要度与资料来源</summary><p>优先是限时剧情或主要进度，推荐是实用体验，选做是成就或收藏。完成数只统计这张清单，不等同于游戏总完成度。每章留一个独立手动存档。</p><ul>
+    <li><a href="https://www.powerpyx.com/red-dead-redemption-2-trophy-guide-roadmap/" target="_blank" rel="noopener noreferrer">PowerPyx · 隐藏成就及荣誉任务</a></li>
+    <li><a href="https://www.powerpyx.com/red-dead-redemption-2-100-guide-checklist/" target="_blank" rel="noopener noreferrer">PowerPyx · 游戏内 100% 的要求</a></li>
+    <li><a href="https://www.rdr2.org/guides/item-requests-guide/" target="_blank" rel="noopener noreferrer">RDR2.org · 营地物品请求</a></li>
+    <li><a href="https://www.rdr2.org/guides/legendary-buck-hunting-guide/" target="_blank" rel="noopener noreferrer">RDR2.org · 传说公鹿位置</a></li>
+    <li><a href="https://www.powerpyx.com/red-dead-redemption-2-full-world-map-revealed/" target="_blank" rel="noopener noreferrer">PowerPyx · 完整游戏截图底图</a></li>
+    <li><a href="https://www.rdr2mods.com/wiki/pages/list-of-rdr2-teleports/" target="_blank" rel="noopener noreferrer">RDR2Mods · 主要城镇与营地坐标</a></li>
+    <li><a href="https://www.powerpyx.com/red-dead-redemption-2-full-walkthrough-all-story-missions/" target="_blank" rel="noopener noreferrer">PowerPyx · 章节任务名称与进度</a></li>
+    <li><a href="https://www.powerpyx.com/red-dead-redemption-2-of-men-and-angels-walkthrough/" target="_blank" rel="noopener noreferrer">PowerPyx · 第六章提前截止的支线</a></li>
+    <li><a href="https://gamenavi.net/zh/red-dead-redemption-2/map/story-missions/" target="_blank" rel="noopener noreferrer">GameNavi · 中文任务名对照</a></li>
+  </ul><p>外部攻略和完整地图可能剧透。</p></details></footer>
+</main>
+</div>
+<noscript>请启用 JavaScript 查看章节并勾选进度。</noscript>
+<script src="field-map.js"></script>
+<script src="chapter-route.js"></script>
+<script>
+const chapters=[
+{short:'第一章',theme:'序幕',title:'先跟主线走',sub:'这一章不用卡进度，也不用专门搜装备。',tasks:[
+['1-main','key','通关第一章','主线','随剧情推进','跟着教程熟悉骑马、掩体、搜刮和营地操作。']
+]},
+{short:'第二章',theme:'开图',title:'解锁功能，开始跑图',sub:'先做关键解锁，再在马掌望台周边自由探索。',tasks:[
+['2-hosea','key','跟何西阿去打猎','功能解锁','第二章尽早','解锁马厩、马刷和传说动物。喜欢任务里那匹黑色夏尔马，进马厩时选留下，别卖。'],
+['2-ledger','key','做施特劳斯本章的收债任务','剧情支线 · 功能','本章结束前','第一次收债回营地交款后解锁账本。想多看剧情或追荣誉任务成就，就把本章这条线都做掉。'],
+['2-fence','rec','解锁翡翠牧场黑市','功能解锁','跟何西阿打猎之后','接何西阿的后续主线。罗兹等地已能卖金条，不必等这项任务才能变现。'],
+['2-mail','key','读自己住处的来信并接下委托','剧情支线','本章结束前','看到信件标记就读。对话出现是否帮忙的选项时，选择帮忙才能继续这条支线。'],
+['2-oil','key','按约翰的要求找油罐马车','限时任务','地图目标出现后优先','别等到下一章再做。拖久了这一小段会自动跳过。'],
+['2-bounty','rec','接瓦伦丁的第一张悬赏','剧情支线','推荐本章做','去警长办公室找悬赏图标。这是追可选荣誉任务成就时要做的一项。'],
+['2-camp','rec','完成一次营地同伴邀约','营地互动','本章结束前','找同伴主动邀约的外出活动。普通打牌不算同伴活动成就。第二到第四章各做一次。'],
+['2-gold','rec','去 Limpany 废镇拿金条','资金','自由探索后即可','马掌望台营地西南，旧警长办公室桌下的锁箱。可去罗兹黑市卖 500 美元。'],
+['2-gun','rec','去罗兹拿免费的兰卡斯特','装备','推荐第二章','从罗兹枪械铺侧面贴地的小窗触发。它很好用，但不必为了这把枪硬闯。'],
+['2-upgrade','rec','选一项最常用的营地升级','装备 · 便利','解锁账本后','常打猎就买皮革加工工具，完美皮交给皮尔逊。嫌跑图远则先升级达奇的住处，再升级自己的，解锁快速旅行。'],
+['2-hunt','opt','做一套前期狩猎装备','装备 · 探索','何西阿打猎任务之后','枪店买捕猎步枪（Varmint Rifle）。传说公鹿在草莓镇西北、欧万吉拉湖以北，取鹿角到黑市做饰物。'],
+['2-fish','rec','解锁钓鱼','功能解锁','第二章随主线解锁','接营地里和钓鱼有关的黄标任务。以后钓到鱼可以留作食材，或放生加荣誉。'],
+['2-duels','rec','接瓦伦丁小酒馆的枪手支线','探索 · 独特武器','第二章起','从白标开始，按背包里的照片线索找人。决斗后及时捡独特枪械。前半段做完没有新标记是正常的。'],
+['2-map','opt','接杰克霍尔帮藏宝图','探索','第二章起','去 Flatneck Station 西北的山脊找卖图的陌生人。之后自己读图找路，最终两根金条。'],
+['2-horse','opt','去伊莎贝拉湖找白色阿拉伯马','坐骑','解锁马厩后','穿厚衣去地图西北，沿湖西岸找。对现在的马满意就不用换。'],
+['2-jacket','opt','留意皮尔逊的兔子请求','独特服装','建议在第二章完成','白天多在营地逛，到皮尔逊附近留意对话。接到请求再交兔子，可拿独特外套。'],
+['2-camp-req','opt','开始交付营地物品请求','成就','第二至第四章累计','看到同伴开口要东西就接下，交付才算。普通捐物和交完美皮不计入这五次。']
+]},
+{short:'第三章',theme:'逛罗兹',title:'逛罗兹，补上本章限时支线',sub:'保留探索节奏。要推进主线前，先检查营地和罗兹附近的白标。',tasks:[
+['3-rhodes','key','做罗兹附近庄园的白标支线','剧情支线','本章结束前','从附近的白标接起。有后续标记就继续做，不用看剧情攻略。'],
+['3-debt','key','接施特劳斯本章的收债后续','剧情支线','本章结束前','在营地找施特劳斯。有些可选段落不会单独列进任务进度。'],
+['3-camp','rec','完成一次本章的营地同伴邀约','营地互动','本章结束前','第二章的完成数不能替代本章。优先接同伴邀请的外出活动。'],
+['3-gun','opt','捡稀有滚轮闭锁式步枪','独特武器','《赏玩魔术师》任务现场','打完谷仓那段后先别离开，检查掉在现场的枪。只想看剧情可以跳过。'],
+['3-horse-fence','rec','解锁专门的马匹黑市','功能解锁','第三章随主线解锁','做「马肉大餐」。这个是马匹黑市，不是之前用来卖金条的普通黑市。'],
+['3-free','opt','继续藏宝图、背包或传说动物','地图探索','无须在本章做完','把普通收集和挑战穿插着玩，不用为了清地图停住主线。']
+]},
+{short:'第四章',theme:'营地收尾',title:'收好营地内容，探索圣丹尼斯',sub:'本章之后，部分营地活动和成就的窗口就关闭了。',tasks:[
+['4-mail','key','读住处来信并做完后续','剧情支线','本章结束前','第二章答应帮忙并做完对应来信任务才会开启。房间有信就读，进城把后续做完。'],
+['4-brother','key','做圣丹尼斯修士的白标和后续','剧情支线','本章结束前','不要只做第一段。完成两段才会在第六章开启一条相关支线。'],
+['4-debt','key','接施特劳斯本章的收债后续','剧情支线','本章结束前','在营地留意他的任务标记。'],
+['4-camp','rec','完成一次本章的营地同伴邀约','营地互动','本章结束前','追同伴活动成就的话，回想第二、三章是不是也各完成过一次。'],
+['4-requests','opt','累计交付 5 个营地物品请求','成就','本章结束前','第二、三章交过的都算。要交到提出请求的同伴手上。'],
+['4-donate','opt','向营地捐款箱累计捐 250 美元','成就','本章结束前','可分多次捐。不追成就不用为了凑数花钱。'],
+['4-duels','rec','接上瓦伦丁枪手支线的后半段','探索 · 独特武器','第四章后段解锁','做过前半段，再回瓦伦丁的小酒馆。若标记还没出，可以等主线前进，决斗后记得捡独特武器。']
+]},
+{short:'第五章',theme:'主线为主',title:'顺着主线玩',sub:'普通一周目没必要在这里停下来做收集。',tasks:[
+['5-main','key','按剧情推进第五章','主线','随剧情推进','不追全图鉴的话，就跟主线走，不需要翻攻略地图。'],
+['5-fauna','opt','留意本章特有动物','全图鉴','离开本章限定区域前','只适合想填满图鉴每一格的人。游戏内 100% 和动物成就不需要这些。']
+]},
+{short:'第六章',theme:'荣誉支线',title:'先做白标和荣誉支线',sub:'本章的可选剧情集中出现，不要全部留到章末。',tasks:[
+['6-honor','key','把荣誉提到 +4 或以上','剧情解锁','本章尽早','有一条可选剧情需要这个门槛。没到的话，钓鱼后放生是一种可反复加荣誉的办法。'],
+['6-annesburg','key','做安尼斯堡的高荣誉支线','剧情支线','荣誉达标后，优先于章末主线','看到安尼斯堡的相应白标后先做。还有后续标记，出现了也接下来。'],
+['6-city','key','做圣丹尼斯的修士线后续','剧情支线','有较早截止点，见本章换章检查','第四章做完修士的两段才会开放。尽早回圣丹尼斯，别等到章末。'],
+['6-mail','key','看住处来信，接上第三章庄园支线','剧情支线','本章前中段优先','第三章做过的那条线在本章有后续。信件一出现就处理。'],
+['6-north','key','做地图北侧的两段可选剧情','剧情支线','前置对话出现就接','在前置黄标结尾答应一次帮忙，到保留地接支线后，再接受另一人的请求。任务名见下方。'],
+['6-camp','key','完成营地里的收债后续','剧情支线','本章结束前','做施特劳斯的两段收债后续。它们不一定会在进度菜单里独立显示。'],
+['6-sadie','key','答应莎迪的营地委托','剧情支线','本章结束前','营地出现她的白标就接，答应帮忙并做完后续。'],
+['6-widow','rec','多拜访几次东北小屋的陌生人','陌生人支线','建议第六章完成三次拜访','不是荣誉任务成就要求，但值得玩完。每次做完离开一段时间，再回来找下一段白标。'],
+['6-final','rec','推进最后一段主线前另存','存档','完成本章支线后','保留本章的手动档。普通挑战和地图收集不必在这里全部清掉。']
+]},
+{short:'尾声一',theme:'过渡',title:'先完成尾声第一部分',sub:'保持剧情节奏，普通探索可留到下一部分。',tasks:[
+['e1-main','key','完成尾声第一部分的主线','主线','随剧情推进','不用为了补图鉴、狩猎或挑战卡在这里。']
+]},
+{short:'尾声二',theme:'补探索',title:'完成主线，自由补图',sub:'按你自己的目标收尾。总完成度和全图鉴是两回事。',tasks:[
+['e2-main','key','完成尾声第二部分的主线','主线','本阶段','先把故事走完，也可以在推进期间穿插探索。'],
+['e2-map','rec','探索先前不便正常进入的地区','地图探索','尾声阶段','继续传说动物、传说鱼、藏宝图或陌生人支线，按喜好选择。'],
+['e2-100','opt','按游戏里的清单查漏补缺','总完成度','主线后也能做','看「暂停 → 进度 → 总完成度」。这个 100% 不需要填满所有图鉴，也不等于全成就。'],
+['e2-extra','opt','补挑战、金牌或普通收集','挑战 · 收藏','不限','重玩可以补不少任务金牌，但不等于补回此前错过的限时剧情成就。']
+]}
+];
+const ratings={key:'优先',rec:'推荐',opt:'选做'};
+const key='rdr2-zh-cn-checklist-v1';
+const get=id=>document.getElementById(id);
+const ids=new Set(chapters.flatMap(c=>c.tasks.map(t=>t[0])));
+let state={selected:1,done:[]};
+let durable=true;
+try{
+ const saved=JSON.parse(localStorage.getItem(key)||'null');
+ if(saved&&typeof saved==='object'){
+   if(Number.isInteger(saved.selected)&&chapters[saved.selected]) state.selected=saved.selected;
+   if(Array.isArray(saved.done)) state.done=saved.done.filter(id=>ids.has(id));
+ }
+}catch{durable=false}
+const checked=new Set(state.done);
+let filter='all';
+function save(){
+ try{localStorage.setItem(key,JSON.stringify({selected:state.selected,done:[...checked]}));durable=true}catch{durable=false}
+ if(!durable)get('notice').textContent='当前浏览器禁用了本地保存。仍可勾选，但关闭页面后可能丢失进度。';
+ else get('notice').textContent='点击任务行即可勾选。进度自动留在当前浏览器，不与游戏存档同步。';
+}
+const navButtons=chapters.map((chapter,i)=>{
+ const button=document.createElement('button');
+ button.type='button';button.className='chapter-btn';
+ const title=document.createElement('span');title.textContent=chapter.short;
+ const theme=document.createElement('span');theme.className='chapter-theme';theme.textContent=chapter.theme;
+ const count=document.createElement('small');
+ button.append(title,theme,count);
+ button.addEventListener('click',()=>{
+  if(state.selected!==i){state.selected=i;filter='all';save();render()}
+ });
+ get('nav').append(button);
+ return [button,count];
+});
+function counts(){
+ refreshRouteStatus();
+ const all=checked.size;
+ get('total').textContent=all+' / '+ids.size;
+ const percent=Math.round(all*100/ids.size);
+ get('bar').setAttribute('aria-valuenow',percent);
+ get('bar').firstElementChild.style.width=percent+'%';
+ chapters.forEach((c,i)=>{
+  const [button,count]=navButtons[i];
+  count.textContent=c.tasks.filter(t=>checked.has(t[0])).length+'/'+c.tasks.length;
+  button.setAttribute('aria-current',String(i===state.selected));
+ });
+ get('chapter-progress').textContent=navButtons[state.selected][1].textContent+' 已完成';
+}
+function node(tag,name,value){const n=document.createElement(tag);if(name)n.className=name;if(value)n.textContent=value;return n}
+function taskRow(t){
+ const [id,level,title,kind,when,note]=t;
+ const row=node('li','task'+(checked.has(id)?' done':''));
+ row.id='task-'+id;
+ row.dataset.level=level;
+ const label=node('label'), cb=node('input');
+ cb.type='checkbox';cb.checked=checked.has(id);cb.setAttribute('aria-label',title);
+ const main=node('span','task-main');
+ const heading=node('span','task-heading');
+ heading.append(node('span','task-name',title),node('span','badge '+level,ratings[level]));
+ const meta=node('span','task-meta');
+ const metaKind=node('span',null,kind), metaTime=node('span');
+ metaTime.append(node('b',null,'时机 '),document.createTextNode(when));
+ meta.append(metaKind,metaTime);
+ main.append(heading,node('span','task-note',note),meta);
+ label.append(cb,main);row.append(label);
+ const [places,where]=taskPlaces[id];
+ const location=node('div','task-location'), blurb=node('span');
+ blurb.append(node('strong',null,'地点'),document.createTextNode(where));
+ location.append(blurb);
+ if(places.length){
+  const mapLink=node('button','task-map-link','在地图上看');
+  mapLink.type='button';mapLink.setAttribute('aria-label','在地图上看：'+title);
+  mapLink.addEventListener('click',()=>openTaskOnMap(places[0]));
+  location.append(mapLink);
+ }
+ row.append(location);
+ withMissionNames(row,id);
+ cb.addEventListener('change',()=>{
+  if(cb.checked)checked.add(id);else checked.delete(id);
+  row.classList.toggle('done',cb.checked);save();counts();
+  if(get('pending').checked&&cb.checked){row.remove();get('empty').hidden=Boolean(get('tasks').children.length);const next=get('tasks').querySelector('input')||get('pending');next.focus()}
+ });
+ return row;
+}
+function render(){
+ const c=chapters[state.selected];
+ get('chapter-label').textContent=c.short;
+ get('heading').textContent=c.title;
+ get('subtitle').textContent=c.sub;
+ renderRoute(state.selected);
+ renderFieldMap(state.selected);
+ for(const b of get('levels').querySelectorAll('button'))b.setAttribute('aria-pressed',String(b.dataset.filter===filter));
+ const visible=c.tasks.filter(t=>(filter==='all'||filter===t[1])&&(!get('pending').checked||!checked.has(t[0])));
+ get('tasks').replaceChildren(...visible.map(taskRow));
+ get('empty').hidden=Boolean(visible.length);
+ counts();
+}
+get('levels').addEventListener('click',e=>{const b=e.target.closest('[data-filter]');if(b){filter=b.dataset.filter;render()}});
+get('pending').addEventListener('change',render);
+if(!durable)save();
+render();
+</script>
+</body>
+</html>

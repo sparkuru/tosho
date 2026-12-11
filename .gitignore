@@ -1,0 +1,42 @@
+# Local workspaces: samples, backups, logs and state. Keep only the readme.
+**/workspace/*
+!**/workspace/readme.md
+
+# Original archives and migration backups.
+/archive/
+
+# Binaries, archives and disk images stay local. Record name, size, hash and
+# public source in text instead of committing them.
+*.dll
+*.exe
+*.sys
+*.so
+*.dylib
+*.bin
+*.iso
+*.img
+*.vhd
+*.vmdk
+*.qcow2
+*.zip
+*.7z
+*.rar
+*.tar
+*.tgz
+*.gz
+*.bz2
+*.xz
+*.zst
+*.dmp
+*.pdb
+
+# Credentials stay local; examples are kept.
+.env
+.env.*
+!.env.example
+
+# Build and tool caches.
+**/node_modules/
+**/__pycache__/
+*.pyc
+.DS_Store

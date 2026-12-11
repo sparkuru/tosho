@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="按游戏内月份查看 P5R 一周目全 COOP 日程。按白天和晚上勾选，无剧透。">
+  <meta name="theme-color" content="#111112">
+  <title>P5R · 无剧透 COOP 清单</title>
+  <link rel="icon" type="image/svg+xml" href="./mark.svg">
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <a class="skip" href="#schedule">跳到日程</a>
+  <header class="hero">
+    <div class="hero-inner">
+      <div class="brand"><img src="./mark.svg" width="36" height="36" alt=""><span>PERSONA 5 ROYAL</span><span class="brand-divider"></span><span class="brand-cn">一周目行动手册</span></div>
+      <div class="hero-body">
+        <div>
+          <p class="eyebrow hero-eyebrow"><span></span> 无剧透日程</p>
+          <h1>全 COOP <em>行动清单</em></h1>
+          <p class="dek">按游戏内日期推进。做完白天或晚上的安排，就勾掉那个时段。</p>
+        </div>
+        <section class="total" aria-label="全路线进度">
+          <div class="total-head"><span>全路线进度</span><strong id="total-num">0%</strong></div>
+          <progress id="total-bar" max="1" value="0" aria-label="全路线进度"></progress>
+          <p id="total-detail">正在读入日程</p>
+          <button type="button" id="resume" class="button button-red">继续下一项</button>
+        </section>
+      </div>
+    </div>
+  </header>
+  <div class="layout">
+    <aside class="sidebar" aria-label="行动手册导航">
+      <div class="side-sticky">
+        <div class="side-header"><h2>章节目录</h2><span>按月份</span></div>
+        <nav id="months" aria-label="游戏内月份"></nav>
+        <div class="side-foot">
+          <button type="button" id="guide" class="guide-link">行动手册与速查</button>
+          <p id="storage" role="status">进度保存在当前浏览器。</p>
+        </div>
+      </div>
+    </aside>
+    <main id="schedule" tabindex="-1">
+      <header class="month-heading">
+        <div><p class="eyebrow" id="phase"></p><h2 id="month-title"></h2><p id="month-subtitle"></p></div>
+        <output class="metric" id="month-progress" aria-label="本月已完成时段"></output>
+      </header>
+      <details class="gate" id="month-gate">
+        <summary><span>换月前检查</span><span class="gate-count" id="gate-count"></span></summary>
+        <ul id="month-checkpoints"></ul>
+      </details>
+      <details class="route-index" id="route-index" hidden>
+        <summary>本月卡关速查 <span id="route-count"></span></summary>
+        <p>按日期定位。停点、主线秘宝、解法和可选收集分开折叠。</p>
+        <div id="route-dates" class="route-dates"></div>
+        <div id="collection-index" class="collection-index" hidden>
+          <p>直接打开隐藏房间与重要宝箱</p>
+          <div id="collection-dates" class="route-dates"></div>
+        </div>
+      </details>
+      <section class="agenda" aria-label="每日行动">
+        <div class="toolbar">
+          <div class="toolbar-title"><h3>逐日清单</h3><span id="shown"></span></div>
+          <div class="tools">
+            <form id="jump-form" class="jump" novalidate>
+              <label class="sr-only" for="jump-input">游戏内日期</label>
+              <input id="jump-input" placeholder="日期：如 4/18" autocomplete="off" maxlength="12">
+              <button type="submit" class="button button-outline">跳转</button>
+            </form>
+            <label class="toggle"><input type="checkbox" id="pending">只看未完成</label>
+          </div>
+        </div>
+        <p id="jump-error" class="jump-error" role="status" hidden></p>
+        <div id="days"></div>
+      </section>
+      <footer class="footer"><span>P5R · 只列行动，不讲剧情</span><button type="button" id="page-top" class="guide-link">回到章节顶部</button></footer>
+    </main>
+  </div>
+  <dialog id="manual" aria-labelledby="manual-title">
+    <section class="manual-panel">
+      <header class="manual-head"><div><p class="eyebrow">随身速查</p><h2 id="manual-title">行动手册</h2></div><button type="button" class="button button-outline" id="close-manual">关闭</button></header>
+      <div class="manual-body" id="manual-body"></div>
+    </section>
+  </dialog>
+  <noscript><p class="noscript">请启用 JavaScript 以打开并保存清单。</p></noscript>
+</body>
+</html>

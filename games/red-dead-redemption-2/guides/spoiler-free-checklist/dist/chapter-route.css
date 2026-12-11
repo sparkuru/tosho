@@ -1,0 +1,38 @@
+.route{margin-top:15px;border:1px solid #cab59e;border-radius:6px;background:#fbf7ef;overflow:hidden}
+.route-top{padding:13px 15px;background:#f3e6d5;border-left:4px solid #90382c}
+.route-top h3{margin:0 0 2px;color:#522b23;font-size:1.17rem}
+.route-top p{margin:4px 0;color:#584537}
+#route-status{display:block;font-size:.91rem;color:#48522c;font-weight:800}
+#route-status[data-pending=true]{color:#8b3026}
+.route-body{padding:0 15px}
+.route-disclosure{border-top:1px solid #dfd2be;padding:0}
+.route-disclosure:first-child{border-top:0}
+.route-disclosure summary,.card-missions summary{cursor:pointer;color:#703029;font-weight:750;line-height:1.45}
+.route-disclosure summary{padding:9px 0}
+.route-disclosure summary small{font-size:.82rem;font-weight:550;color:#635241}
+.route-gate{display:grid;gap:6px;padding:0 0 10px}
+.route-hard,.route-soft{border-left:3px solid #92392c;background:#f4e4db;padding:7px 10px}
+.route-soft{border-left-color:#a98150;background:#f3ecdf}
+.route-mission{display:flex;flex-wrap:wrap;gap:1px 9px;align-items:baseline}
+.route-mission span{font-size:.86rem;color:#635241;overflow-wrap:anywhere}
+.route-hard p,.route-soft p{font-size:.91rem;margin:2px 0;color:#42352c}
+.route-reminders{border-top:1px solid #dfd2be;padding:7px 0}
+.route-check-group{display:flex;align-items:baseline;flex-wrap:wrap;gap:3px 9px;padding:4px 0}
+.route-check-group>span{font-size:.84rem;color:#625346;font-weight:750}
+.route-task-link{border:0;background:none;padding:0;text-align:left;color:#75352b;font-size:.87rem;text-decoration:underline;text-underline-offset:3px;font-weight:650}
+.route-task-link:hover{color:#320f0c}
+.route ol{counter-reset:route-step}
+.route-steps{display:grid;gap:8px;margin:0 0 12px;padding:0;list-style:none}
+.route-step{display:flex;gap:9px;counter-increment:route-step}
+.route-step:before{content:counter(route-step);display:grid;place-items:center;flex:0 0 24px;height:24px;border-radius:50%;background:#e5d2ba;color:#533b26;font-size:.83rem;font-weight:800}
+.route-step h3{font-size:.97rem;margin:0 0 2px}
+.route-step p{margin:0;color:#52483d;font-size:.91rem}
+.route-links{display:flex;flex-wrap:wrap;gap:2px 10px;margin-top:3px}
+.route-list{padding:0 0 11px}
+.route-list p{margin:0 0 3px;color:#625346;font-size:.86rem}
+.route-list ol{display:block;list-style:decimal;padding-left:22px;margin:5px 0;font-size:.9rem;columns:2;column-gap:30px}
+.route-list li{margin:0 0 3px;break-inside:avoid}
+.card-missions{margin:0 15px 12px 50px;padding:0}
+.card-missions summary{font-size:.86rem}
+.card-missions[open] .route-mission{margin:3px 0 0 11px;font-size:.9rem}
+@media(max-width:560px){.route-list ol{columns:1}.card-missions{margin-left:45px}.route-top,.route-body{padding-left:11px;padding-right:11px}}

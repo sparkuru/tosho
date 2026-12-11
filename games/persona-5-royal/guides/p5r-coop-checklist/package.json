@@ -1,0 +1,6 @@
+{
+  "name": "p5r-coop-checklist",
+  "private": true,
+  "type": "module",
+  "scripts": { "test": "node verify.mjs" }
+}

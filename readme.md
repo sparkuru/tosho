@@ -30,7 +30,7 @@
 | --- | --- | --- |
 | 皇牌空战 8 / ACE COMBAT 8 | [ace-combat-8](games/ace-combat-8/README.md) | Denuvo 环境方案 |
 | 影之刃: 零 / Phantom Blade Zero | [phantom-blade-zero](games/phantom-blade-zero/README.md) | Denuvo 环境方案 |
-| 女神异闻录 5 皇家版 / Persona 5 Royal | [persona-5-royal](games/persona-5-royal/README.md) | 无剧透 COOP 清单 |
+| 女神异闻录 5 皇家版 / Persona 5 Royal | [persona-5-royal](games/persona-5-royal/README.md) | 无剧透 COOP 清单, Reloaded II mod 环境 |
 | 荒野大镖客: 救赎 2 / Red Dead Redemption 2 | [red-dead-redemption-2](games/red-dead-redemption-2/README.md) | 无剧透章节清单 |
 | Minecraft | [minecraft](games/minecraft/README.md) | 整合包服务端脚本, rcon 工具 |
 | 求生之路 2 / Left 4 Dead 2 | [left-4-dead-2](games/left-4-dead-2/README.md) | 专用服务器脚本 |

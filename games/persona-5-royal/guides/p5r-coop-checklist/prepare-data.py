@@ -3,6 +3,7 @@ import json
 from pathlib import Path
 import re
 import sys
+from calendar_edits import correct_calendar
 
 text = Path(sys.argv[1]).read_text()
 out = Path(__file__).resolve().parent / "dist" / "data.js"
@@ -43,6 +44,7 @@ assert len(rows)==len({r["date"] for r in rows})==247
 assert len(refs["max"])==23
 assert sum(len(c["ranks"]) for c in people)==144
 assert len(refs["fusion"])==10
+correct_calendar(rows)
 output = 'export const rows='+json.dumps(rows,ensure_ascii=False,separators=(",",":"))+';\n'
 output += 'export const reference='+json.dumps(refs,ensure_ascii=False,separators=(",",":"))+';\n'
 for term in ("鸭志田","斑目","狮童","芳泽堇","拉雯妲","亚尔达","Rank 11","Cruiser","Laboratory"):

@@ -167,7 +167,7 @@ main { min-width: 0; }
 .future-toggle { margin: .6rem 0; white-space: normal; }
 .slots { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); min-width: 0; }
 .slot { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: start; gap: .7rem; min-width: 0; padding: .85rem .7rem; border-radius: 5px; }
-.slots > .slot + .slot { border-left: 1px solid #eeeae5; border-radius: 0; }
+.slots > * + * { border-left: 1px solid #eeeae5; border-radius: 0; }
 label.slot { cursor: pointer; }
 label.slot:hover { background: #fdf2f0; }
 .slot input { width: 1.15rem; height: 1.15rem; margin: .18rem 0 0; }
@@ -279,7 +279,7 @@ label.slot:hover { background: #fdf2f0; }
   .day-date h3 { font-size: 1.18rem; }
   .day-body { padding: .2rem .55rem; }
   .slots { grid-template-columns: 1fr; }
-  .slots > .slot + .slot { border-top: 1px solid #eeeae5; border-left: 0; }
+  .slots > * + * { border-top: 1px solid #eeeae5; border-left: 0; }
   .slot { padding: .7rem .4rem; }
   .slot-unplanned { padding-top: .55rem; padding-bottom: .55rem; }
   .slot-unplanned .slot-name { display: inline; margin-right: .5rem; }
@@ -300,3 +300,15 @@ label.slot:hover { background: #fdf2f0; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; }
 }
+
+.slot-events { min-width: 0; }
+.encounter { margin: 0 .7rem .85rem 2.55rem; padding: .6rem .75rem; border-left: 3px solid #d7272d; background: #f8f6f2; font-size: .85rem; line-height: 1.65; overflow-wrap: anywhere; }
+.event-info strong { display: block; font-weight: 850; }
+.event-choice { margin-top: .25rem; }
+.event-score { color: #9e2028; font-weight: 750; }
+.event-switch { margin-top: .35rem; font-size: .8rem; }
+.event-switch summary { cursor: pointer; font-weight: 700; }
+.event-switch select { max-width: 100%; padding: .3rem; margin: .5rem 0; background: white; color: #222; font: inherit; }
+.event-switch p { margin: .4rem 0; }
+.event-switch a { color: #8c2524; text-decoration: underline; }
+@media(max-width: 600px){ .encounter { margin-inline: .4rem; } }

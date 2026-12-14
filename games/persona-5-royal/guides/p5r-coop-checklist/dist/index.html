@@ -7,8 +7,8 @@
   <meta name="theme-color" content="#151515">
   <title>P5R · 一周目 COOP 与 Steam 成就清单</title>
   <link rel="icon" type="image/svg+xml" href="./mark.svg">
-  <link rel="stylesheet" href="./style.css?v=5">
-  <script type="module" src="./app.js?v=5"></script>
+  <link rel="stylesheet" href="./style.css?v=6">
+  <script type="module" src="./app.js?v=11"></script>
 </head>
 <body>
   <a class="skip" href="#schedule">跳到日程</a>
@@ -97,6 +97,18 @@
             <label class="toggle"><input type="checkbox" id="pending">只看未完成</label>
           </div>
         </div>
+        <details class="route-solution" id="detours">
+          <summary id="detour-label">存档接续与 5 月进度补救</summary>
+          <div class="route-content">
+            <p>在游戏主菜单选 COOP，查看恋爱（杏）、节制（川上）、太阳（吉田）的 RANK。按存档勾选，可同时启用。切换会刷新日程，保留原日期的勾选。已完成的时段若内容有变，请按实际情况核对。</p>
+            <label class="toggle"><input type="checkbox" id="fromJune2">从 6/2 存档接续（龙司 5、杏 5、武见 4、川上 1）</label>
+            <p>按 DATA01 的一次性快照安排，优先于以下选项。继续按钮从 6/2 起查找，不改写前面的勾选。存档之后的升阶仍需在游戏里确认。</p>
+            <label class="toggle"><input type="checkbox" id="fromMay31">从 5/31 晚接续（勇气 26/27，杏 5、龙司 4、武见 4、吉田 2）</label>
+            <p>这一项单独使用，优先于下方两项。取消后恢复之前的选择。进度按日期保留，游戏内等级以 COOP 菜单为准。</p>
+            <label class="toggle"><input type="checkbox" id="lateCall">5/27 晚补勇气，5/31 时川上 1 级</label>
+            <label class="toggle"><input type="checkbox" id="missedSunday">5/29 喝过青汁后进了印象空间，杏仍为 4 级、吉田 2 级</label>
+          </div>
+        </details>
         <p id="jump-error" class="jump-error" role="status" hidden></p>
         <p class="reveal-note">后续日期默认折叠；完成勾选后会展开下一项。行动前请先读完该时段全部条目。</p>
         <div id="days"></div>

@@ -1,3 +1,5 @@
+import {encounters,eventCard} from "./encounters.js";
+import {applyRecovery} from "./recovery.js";
 import {rows as calendar,reference} from "./data.js";
 import {extraDates,hints,routeSources} from "./hints.js";
 import {treasureByDate,treasureSources} from "./treasures.js";
@@ -13,6 +15,41 @@ const key="p5r-coop-checklist-v1";
 const collectiblesKey="p5r-palace-collectibles-v1";
 const achievementKey="p5r-steam-achievements-v1";
 const personaLimitKey="p5r-persona-recommendation-limit";
+let storage;
+try{storage=window.localStorage}catch{}
+const detours={};
+const options={fromJune2:"6/2 存档接续",fromMay31:"从 5/31 晚接续",lateCall:"5/27 晚补勇气",missedSunday:"5/29 补约杏和吉田"};
+const params=new URLSearchParams(location.search);
+for(const name of Object.keys(options)){
+  const setting=key+"-"+name;
+  let enabled=params.get(name)==="1";
+  try{if(!params.has(name))enabled=storage?.getItem(setting)==="1"}catch{}
+  detours[name]=enabled;
+  $(name).checked=enabled;
+  $(name).addEventListener("change",()=>{
+    const value=$(name).checked?"1":"0";
+    const url=new URL(location.href);
+    try{
+      storage.setItem(setting,value);
+      url.searchParams.delete(name);
+    }catch{url.searchParams.set(name,value)}
+    if(name==="fromJune2"&&value==="1")url.hash="day-6-2";
+    history.replaceState(null,"",url);
+    location.reload();
+  });
+}
+if(detours.fromJune2||detours.fromMay31){
+  const overridden=detours.fromJune2?["fromMay31","lateCall","missedSunday"]:["lateCall","missedSunday"];
+  for(const name of overridden){
+    $(name).checked=false;
+    $(name).disabled=true;
+    detours[name]=false;
+  }
+}
+const active=Object.keys(options).filter(name=>detours[name]).map(name=>options[name]);
+$("detour-label").textContent="存档接续与 5 月进度补救 · "+(active.join("、")||"未启用");
+applyRecovery(detours,{calendar,hints,romanceReminders,treasures:treasureByDate,people:romanceGuide.people,
+  achievements:achievementItems,steps:achievementStepsByDate,max:reference.max});
 const rows=buildSchedule(calendar,extraDates,hints,achievementStepsByDate,achievementItems);
 const groups=new Map(order.map(m=>[m,rows.filter(r=>r.month===m)]));
 const byDate=new Map(rows.map(r=>[r.date,r]));
@@ -21,8 +58,6 @@ const monthIds=new Map(order.map(m=>[m,allIds(groups.get(m))]));
 const achievementIds=achievementItems.map(item=>item.id);
 const achievementsByDate=new Map();
 for(const item of achievementItems)achievementsByDate.set(item.date,[...(achievementsByDate.get(item.date)??[]),item]);
-let storage;
-try{storage=window.localStorage}catch{}
 let personaLimit=null;
 try{
   const saved=storage?.getItem(personaLimitKey);
@@ -31,13 +66,15 @@ try{
 const state=load(storage,key,ids);
 const collected=loadCollectibles(storage,collectiblesKey);
 const achieved=loadChecks(storage,achievementKey,achievementIds);
-const progressDate=()=>nextPending(rows,state.done)?.row.date??rows.at(-1).date;
+const remainingRoute=detours.fromJune2?rows.filter(row=>compareDates(row.date,"6/2")>=0):rows;
+const resumeSlot=()=>nextPending(remainingRoute,state.done);
+const progressDate=()=>resumeSlot()?.row.date??rows.at(-1).date;
 const chapters={
   4:{phase:"开局",sub:"先立住五维与基础协助者，按路线分批准备对应面具。",checks:["4/18 开武见，4/19 见龙司。4/20 进殿堂当天留意面具和资金。","4/20 起，普通 COOP 按持有对应属性面具计算好感；可以同时保留多种。","青汁、植物营养和卢布朗填字可以先做，不占自由时段。"]},
   5:{phase:"解锁",sub:"开始排有期限的角色，尽早解锁能省时间的协助者。",checks:["牛丼店打工两次后，去涩谷站前找吉田。","按表推进丸喜。川上入门要勇气 3，课堂躲粉笔前可以存档。","力量先开通，后续合成不占白天或晚上的行动时段。"]},
   6:{phase:"铺开",sub:"白天推进可升阶的人，晚上优先留给限时邀约和解锁前置。",checks:["这条路线在 6/27 将丸喜升到 5。","留 ¥100,000 做千早的前置。接到需要调查的短信时，把委托记进清单。","明智前段需要魅力 3、知识 3，按表练五维。"]},
   7:{phase:"腾时间",sub:"集中清挡住升阶的委托，拿到按摩和相性占卜。",checks:["7/5 进印象空间前确认川上、千早的委托都已登记。","本路线 7/8 川上到 MAX。之后能用按摩恢复外出时段就用。","本路线 7/30 千早到 5。看到指定相性占卜时，先占再赴约。"]},
-  8:{phase:"加速",sub:"提前完成吉田，继续推进白天与夜间的不同协助者。",checks:["吉田在本路线 8/7 满级。别把周日夜晚全部用掉。","芳泽在本路线 8/4 到 5，先在这一阶停住即可。","优先跟紧五维门槛，尤其是勇气、体贴和灵巧。"]},
+  8:{phase:"加速",sub:"提前完成吉田，继续推进白天与夜间的不同协助者。",checks:["吉田在本路线 "+((detours.missedSunday||detours.fromMay31||detours.fromJune2)?"8/14":"8/7")+" 满级。别把周日夜晚全部用掉。","芳泽在本路线 8/4 到 5，先在这一阶停住即可。","优先跟紧五维门槛，尤其是勇气、体贴和灵巧。"]},
   9:{phase:"补委托",sub:"一起处理挡住升阶的请求，补齐秋季所需属性。",checks:["9/6 进印象空间前查看委托列表，织田的入门目标先尝试一次。","本路线按 9/22 解锁织田，并推进惣治郎。","准备冲丸喜的后段等级，别一直留着可升阶的邀约不做。"]},
   10:{phase:"收束",sub:"集中收尾已进入高阶的 COOP，把 11 月留给硬期限与后续角色。",checks:["本路线 10/14 丸喜到 8。月底还没到 8 就在空档补。","有几位会卡在登记委托之后，进印象空间前检查目标是否已经识别。","部分日程有补漏时段，用于追回漏掉的高阶 COOP。"]},
   11:{phase:"硬期限",sub:"优先处理两条不可延后的进度，其他漏项用可补漏时段调整。",checks:["11/5 明智到 8；保守安排不要晚于 11/17。","11/12 丸喜到 9；硬门槛是 11/17。","11/1 集中清已登记委托。关键日期前留一份独立存档。"]},
@@ -117,8 +154,8 @@ function syncMetrics(){
   $("total-bar").value=s.finished;
   $("total-detail").textContent="已完成 "+s.finished+" / "+s.total+" 个日程项目";
   $("steam-progress").textContent="Steam 成就："+achieved.size+" / "+achievementItems.length+"（手动记录）";
-  $("resume").disabled=s.finished===s.total;
-  $("resume").textContent=s.finished===s.total?"全部日程项目已完成":"继续下一项 ↗";
+  $("resume").disabled=!resumeSlot();
+  $("resume").textContent=$("resume").disabled?"当前路线已完成":"继续下一项 ↗";
   const current=stats(monthIds.get(state.month),state.done);
   $("month-progress").value=current.finished+" / "+current.total+" 已完成";
   renderPersonaGuide();
@@ -213,15 +250,24 @@ function actionCard(row,k,title,badge){
     badge.textContent=dayBadge(row);
     persist();
     syncMetrics();
-    if(state.pending&&rowIds(row).every(i=>state.done.has(i))&&!(achievementsByDate.get(row.date)??[]).some(item=>!achieved.has(item.id))){
-      const following=[...$("days").querySelectorAll("input[data-slot]")].filter(x=>!x.checked).find(x=>x.closest(".day")!==label.closest(".day"));
-      const next=following?.dataset.slot;
-      renderDays();
-      if(next){[...$("days").querySelectorAll("input[data-slot]")].find(x=>x.dataset.slot===next)?.focus({preventScroll:true});}
-      else $("pending").focus({preventScroll:true});
-    }else openCurrentDay();
+    if(!box.checked||!rowIds(row).every(i=>state.done.has(i)))return;
+    // Earlier gaps stay available to Resume without blocking the day being played.
+    const month=groups.get(row.month);
+    const next=nextPending(month.slice(month.indexOf(row)+1),state.done);
+    const hidden=state.pending&&!(achievementsByDate.get(row.date)??[]).some(item=>!achieved.has(item.id));
+    if(hidden)renderDays();
+    if(next){
+      const reveal=$(dateId(next.row.date)).querySelector(".day-reveal");
+      reveal.open=true;
+      if(hidden)reveal.querySelector("input[data-slot]:not(:checked)")?.focus({preventScroll:true});
+    }else if(hidden)$("pending").focus({preventScroll:true});
   });
-  return label;
+  const events=encounters(text);
+  if(!events.length)return label;
+  // Controls for inspecting a different rank must not toggle the completion label.
+  const group=make("div","slot-events");
+  group.append(label,...events.map(e=>eventCard(e,make,displayPersonName(e.name))));
+  return group;
 }
 function dateId(date){return "day-"+date.replace("/","-");}
 function displayPersonName(name){
@@ -376,12 +422,6 @@ function makeDayReminders(row){
   }
   return wrap;
 }
-function openCurrentDay(){
-  const current=nextPending(rows,state.done)?.row;
-  if(current?.month!==state.month)return;
-  const reveal=$(dateId(current.date))?.querySelector(".day-reveal");
-  if(reveal)reveal.open=true;
-}
 function renderDays(){
   const candidates=groups.get(state.month);
   const visible=state.pending?candidates.filter(row=>rowIds(row).some(i=>!state.done.has(i))||(achievementsByDate.get(row.date)??[]).some(item=>!achieved.has(item.id))):candidates;
@@ -420,7 +460,7 @@ function renderDays(){
       d.append(make("summary","","课堂、准备与自动进度"));
       const list=make("ul");
       for(const item of row.prep.split("；"))if(item.trim())list.append(make("li","",item));
-      d.append(list);
+      d.append(list,...encounters(row.prep).map(e=>eventCard(e,make,displayPersonName(e.name))));
       content.append(d);
     }
     if(validText(row.check)){
@@ -484,7 +524,7 @@ $("jump-form").addEventListener("submit",e=>{
 });
 $("jump-input").addEventListener("input",clearError);
 $("resume").addEventListener("click",()=>{
-  const next=nextPending(rows,state.done);
+  const next=resumeSlot();
   if(next)jump(next.row.date,next.key);
 });
 $("page-top").addEventListener("click",()=>$("schedule").scrollIntoView({block:"start"}));

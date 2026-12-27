@@ -28,6 +28,7 @@
 
 | 游戏 | 目录 | 内容 |
 | --- | --- | --- |
+| 艾尔登法环 / ELDEN RING | [elden-ring](games/elden-ring/README.md) | **[阅读器说明](games/elden-ring/README.md#阅读器说明)** · 《交界地往事》[速览版](games/elden-ring/lore/content/brief/) · **[故事版](games/elden-ring/lore/content/standard/01.md)** · [完整版](games/elden-ring/lore/content/complete/) · [考据](games/elden-ring/lore/research/) · 含《黄金树幽影》剧透 |
 | 皇牌空战 8 / ACE COMBAT 8 | [ace-combat-8](games/ace-combat-8/README.md) | Denuvo 环境方案 |
 | 影之刃: 零 / Phantom Blade Zero | [phantom-blade-zero](games/phantom-blade-zero/README.md) | Denuvo 环境方案 |
 | 女神异闻录 5 皇家版 / Persona 5 Royal | [persona-5-royal](games/persona-5-royal/README.md) | 无剧透 COOP 清单, Reloaded II mod 环境 |

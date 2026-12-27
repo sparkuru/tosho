@@ -1,5 +1,6 @@
 // Apply the selected detours once at startup, before building day cards and indexes.
-export function applyRecovery({lateCall,missedSunday,fromMay31,fromJune2}, data){
+export function applyRecovery({lateCall,missedSunday,fromMay31,fromJune2,fromAug1}, data){
+  if(fromAug1)fromJune2=true;
   if(!fromMay31&&!fromJune2)return applyMayDetours(lateCall,missedSunday,data);
   // Reuse the later Temperance and Sun slots, leaving the player's history intact.
   const history=data.calendar.filter(r=>["5/27","5/28"].includes(r.date)).map(r=>[r,{...r}]);
@@ -7,6 +8,7 @@ export function applyRecovery({lateCall,missedSunday,fromMay31,fromJune2}, data)
   for(const [row,original] of history)Object.assign(row,original);
   resumeMay31(data);
   if(fromJune2)resumeJune2(data);
+  if(fromAug1)resumeAug1(data);
 }
 
 function applyMayDetours(lateCall,missedSunday,{calendar,hints,treasures,people,achievements,steps,max}){
@@ -85,8 +87,8 @@ function resumeMay31({calendar,hints,people,romanceReminders,max}){
   on("5/31").night="先做卢布朗填字（不耗时）。去涩谷中央大街家庭餐厅点惊奇三明治（¥700，知识+2、勇气+2），确认勇气升到3级。今晚不再打电话";
   hints["5/31"]={
     title:"从今晚的存档继续",
-    stop:"勇气2级 26/27，知识2级 34/48，魅力3级 1/40，体贴2级 12/30，灵巧2级 12/22。先补差1点的勇气。",
-    tips:["恋爱5、战车4、死神4、太阳2、教皇3、顾问官3。截图没显示节制，先按已拿号码、尚未首次指名安排。","每次约人前先看 COOP 等级和地图 UP。没有 UP 时带同牌面具补好感，没升就记住实际等级，下次按实际下一阶查对话。不要用进印象空间代替临时缺席的白天活动，会占用晚上的安排。"]
+    stop:"检查勇气是否达到 3 级。若只差一两点，今晚去家庭餐厅补足。",
+    tips:["确认已拿到川上的号码，再检查节制是否已经建立。","每次约人前先看 COOP 等级和地图 UP。没有 UP 时带同牌面具补好感，没升就记住实际等级，下次按实际下一阶查对话。不要用进印象空间代替临时缺席的白天活动，会占用晚上的安排。"]
   };
   person("kawakami").start="6/1";
   on("6/1").prep="检查节制是否已建立。若还没拿到号码，先去教学楼2楼办公室前帮川上解围。备战车、死神、恋爱、节制面具";
@@ -146,31 +148,32 @@ function resumeMay31({calendar,hints,people,romanceReminders,max}){
 function resumeJune2({calendar,hints,romanceReminders,steps}){
   const byDate=new Map(calendar.map(row=>[row.date,row]));
   const on=date=>byDate.get(date);
-  on("6/2").prep="DATA01 · Lv 21 · ¥187,004。勇气3、知识2、魅力3、体贴2、灵巧2。川上已解锁，不用再做首次指名";
-  on("6/2").day="武见妙仍为4级。本次去诊所是补好感，带死神面具（存档已持有）。若已和她度过白天，直接勾选，不用重来";
-  on("6/2").night="先答卢布朗电视题，选保护司没有薪水。持有栏没有教皇，能去天鹅绒房间就先腾一格，补一张教皇面具；回店帮惣治郎补好感。可在涩谷地下商场超市买长崎蛋糕（¥1,500），出现送礼选项时再送。没有 UP 也正常";
+  for(const date of ["7/23","7/25"])on(date).night=on(date).night.replace("〔灵巧4级〕","");
+  on("7/25").night+="。查看实际灵巧。未到 4 级请在 8/1 优先补足";
+  on("7/6").prep+="。记下花店累计打工次数，8 月需确认委托目标";
+  on("6/2").prep="确认节制是否已建立。已解锁川上就不用再做首次指名";
+  on("6/2").day="若武见妙仍为4级，带死神面具去诊所补好感。若已和她度过白天，直接勾选，不用重来";
+  on("6/2").night="先答卢布朗电视题，选保护司没有薪水。若持有栏没有教皇，能去天鹅绒房间就先腾一格，补一张教皇面具；回店帮惣治郎补好感。可在涩谷地下商场超市买长崎蛋糕（¥1,500），出现送礼选项时再送。没有 UP 也正常";
   hints["6/2"]={
-    title:"DATA01 · 存档核对",
-    stop:"按 6/2 记录接续。只看你现在所在的时段，已经做过的行动无需重做。",
+    title:"6/2 接续前检查",
+    stop:"只看你现在所在的时段，已经做过的行动无需重做。",
     tips:[
-      "COOP　战车5、恋爱5、死神4、教皇3、顾问官3、月亮2、太阳2、节制1、力量1、信念1、愚者4、魔术师3。",
-      "五维累计值　知识72、魅力53、灵巧24、勇气39、体贴26。与属性菜单当前等级内的进度分开看。",
-      "持有栏已满 8 格。已有战车、恋爱、死神、节制、顾问官、魔术师、愚者、女皇。近期先留前五种，需要教皇时可用合体腾位。",
-      "按存档字段推算的好感记录 / 下一阶资料门槛：武见 7/20、惣治郎 15/40、杏 14/35、龙司 44/30、丸喜 35/28。数字不含存档后未保存的交流。达到门槛也要满足日期和天气要求，以 UP 为准。"
+      "近期会用到战车、恋爱、死神、节制和顾问官面具。需要教皇时可用合体腾位。",
+      "升阶前检查地图上的 UP 提示。好感足够也要满足日期和天气要求。"
     ]
   };
   on("6/3").prep="电车读《忠犬斑公》，课堂用节制1的摸鱼机会读完（体贴+5）。若错过，6/6晚补读";
   on("6/3").night="先填字。带节制面具，卢布朗公用电话指名川上贞代 → 2（¥5,000）";
   on("6/4").night="带节制面具，指名川上贞代 → 3（¥5,000）。若无 UP 先补好感，6/10按实际等级继续";
   on("6/5").night+="。太阳按演讲次数推进，无需太阳面具";
-  on("6/6").day="看三岛短信、登记委托。带顾问官面具，丸喜拓人 → 4。按现有好感应可升阶";
+  on("6/6").day="看三岛短信、登记委托。带顾问官面具，丸喜拓人 → 4。若没有 UP，先补好感";
   on("6/7").day="带死神面具，去四轩茶屋诊所找武见妙 → 5。听她谈以前的医疗事故才是升阶。若仍没有 UP，先补好感，6/12再升5";
   on("6/8").night="带教皇面具找佐仓惣治郎 → 4。没有 UP 就再帮店里一次，6/16晚复查。若已到4，优先补读欠下的书，否则去家庭餐厅点惊奇三明治";
   on("6/9").night="若剧情后还有自由时间，优先补读《魅惑的交谈术》，已读则去家庭餐厅点惊奇三明治。没有时间就跟随剧情";
   on("6/12").day="先买青汁（¥5,000）。带死神面具，武见妙 → 6。若仍是4级就先升5，6/24再补6";
   on("6/16").night="先做卢布朗填字。若教皇仍为3且有 UP，带教皇面具找佐仓惣治郎 → 4。已到4或无法见面则泡澡，未升阶可在千早解锁相性占卜后补好感";
   on("6/22").night+="。检查体贴是否到3级，未到时下次自由白天补花店打工，或晚上在店内读体贴书，不要把计划等级当作已达成";
-  on("6/24").day="带战车面具，坂本龙司 → 6。存档好感已超过这一阶的参考门槛。若武见仍是5，今天优先带死神面具补武见妙 → 6，龙司改6/28";
+  on("6/24").day="带战车面具，坂本龙司 → 6。若武见仍是5，今天优先带死神面具补武见妙 → 6，龙司改6/28";
   on("6/28").day="带恋爱面具，若有 UP 则高卷杏 → 7；若无 UP，和高卷杏普通出游 · 涩谷，第1问选1，7/1再升7。龙司仍为5时优先带战车面具补坂本龙司 → 6";
   on("7/1").day=on("7/1").day.split("高卷杏 →")[0]+"带恋爱面具，若杏仍是6先升7，已到7再尝试高卷杏 → 8。若没有 UP，去原宿补好感，第1问选1";
   on("7/3").day="若杏仍为7，带恋爱面具约高卷杏 → 8，武见移到7/6。杏已到8则带死神面具去诊所找武见妙 → 7";
@@ -180,4 +183,34 @@ function resumeJune2({calendar,hints,romanceReminders,steps}){
   romanceReminders["7/8"][0].text="仅在杏实际升9时执行。"+romanceReminders["7/8"][0].text;
   steps["7/8"][0].text="仅在恋爱8升9时处理成就。今天未触发就留到实际升9前另存档。";
   on("8/2").day+="。若仍是8级，今天先另存档，再按7/8友情或恋爱提示升9，后续有空再补满";
+  adjustAugustChecks(on);
+}
+
+// Keep the June route usable for players who have already enabled it.
+function resumeAug1({calendar,hints}){
+  const byDate=new Map(calendar.map(row=>[row.date,row]));
+  const on=date=>byDate.get(date);
+  on("8/1").prep="8/1 下午先检查灵巧是否达到 4 级，龙司升 8 安排在 8/20";
+  hints["8/1"]={
+    critical:true,title:"8/1 存档核对 · 检查灵巧等级",
+    stop:"在晚上行动前打开人格指数，确认灵巧已到 4 级。8/6 祐介升 6 要用。",
+    tips:[
+      "保持 01 原档，先用 03 存下制作前的进度。普通制作只加 3，触发额外制作奖励再加 2。留意摩尔加纳表扬，若还在 3 级，读 03 重做，不要覆盖 07、08。",
+      "核对面具，缺少恋爱时优先补齐，8/3 前补星星，8/4 前补教皇。8/8、8/13、8/14 逐次核对花店班次。"
+    ]
+  };
+  on("8/2").day="带恋爱面具，若杏没有 UP，先找千早做相性占卜。高卷杏 → MAX（友情）";
+  on("8/3").night="做卢布朗填字；带星星面具，神田教堂找东乡一二三 → 2";
+  on("8/8").night="做卢布朗填字。魅力仍为 4 就去澡堂，8/11 前须到 5。若魅力已满且花店还不足两班，可再去花店打工";
+}
+
+function adjustAugustChecks(on){
+  on("7/6").day=on("7/6").day.replace("8/1白天补花店","8 月按花店班次补工");
+  on("8/1").day="灵巧未到 4 级，先存档，在卢布朗阁楼工作台亲自制作潜入道具。普通 +3，触发额外奖励共 +5。若仍为 3 级，读档重做。仅当今天行动前已到 4 级，才改去花店补班或挑战汉堡";
+  on("8/6").day="先看灵巧是否已到 4 级，再带皇帝面具找喜多川祐介 → 6。若仍为 3 级，先补灵巧，8/9、8/12 按实际等级各升一阶，8/13 优先查祐介是否可约";
+  on("8/7").night+="。结束后确认魅力是否已到 5 级，未到则 8/8 晚补";
+  on("8/8").day+="。下班后记下累计班次，8/14 前尽量完成两班";
+  on("8/10").day=on("8/10").day.replace("〔体贴4级〕","。核对体贴是否达到 4 级（累计 94）。不足时在下次花店打工前占卜体贴");
+  on("8/13").day="若花店累计不足两班，先占卜体贴再去大花草屋补一班。已满两班则"+on("8/13").day;
+  on("8/14").day+="。核对相关委托目标是否已锁定，未锁定先查委托和打工次数";
 }

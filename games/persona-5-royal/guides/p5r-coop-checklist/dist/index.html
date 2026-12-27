@@ -7,8 +7,8 @@
   <meta name="theme-color" content="#151515">
   <title>P5R · 一周目 COOP 与 Steam 成就清单</title>
   <link rel="icon" type="image/svg+xml" href="./mark.svg">
-  <link rel="stylesheet" href="./style.css?v=6">
-  <script type="module" src="./app.js?v=11"></script>
+  <link rel="stylesheet" href="./style.css?v=7">
+  <script type="module" src="./app.js?v=13"></script>
 </head>
 <body>
   <a class="skip" href="#schedule">跳到日程</a>
@@ -50,6 +50,16 @@
       </div>
     </aside>
     <main id="schedule" tabindex="-1">
+      <section class="save-guide">
+        <h2>主线全友情，恋爱剧情另开存档</h2>
+        <p>主线用 01～03 轮换。按当天提示保留恋爱前置。每次从 Rank 8 升 9，先在邀约或见面前存入该角色的固定槽（07～16），再选友情，回到 01～03 继续。日期有变也按角色存档。</p>
+        <details>
+          <summary>如何回看个人剧情、节日约会和拿 Steam 成就</summary>
+          <p>想看某个人的剧情时，先把最新主线存到 04。读她的固定档，改选恋爱，推进到 MAX，再约她出门。临时进度存 05，看完读 04。网页勾选只记录主线，06 留给结局前备份。</p>
+          <p>想集中看节日约会，可以从 07（7/6 晚川上）另走一条多人恋爱线，沿途重新满足各人的前置并选择恋爱。用 05 推进，在节日邀约前存档，读档改选其他可邀对象。多人交往会触发额外剧情。各存档的关系不能合并。</p>
+          <p>Steam 恋爱成就只需一人。想提前拿到，7/8 白天用 08 体验杏的恋爱分支，确认解锁后读回 08 选友情。</p>
+        </details>
+      </section>
       <header class="month-heading">
         <div class="month-intro"><p class="eyebrow"><span class="chapter-number" id="chapter-number"></span><span id="phase"></span></p><h2 id="month-title"></h2><p id="month-subtitle"></p></div>
         <div class="metric-wrap"><span>本月进度</span><output class="metric" id="month-progress" aria-label="本月已完成时段"></output></div>
@@ -101,9 +111,11 @@
           <summary id="detour-label">存档接续与 5 月进度补救</summary>
           <div class="route-content">
             <p>在游戏主菜单选 COOP，查看恋爱（杏）、节制（川上）、太阳（吉田）的 RANK。按存档勾选，可同时启用。切换会刷新日程，保留原日期的勾选。已完成的时段若内容有变，请按实际情况核对。</p>
-            <label class="toggle"><input type="checkbox" id="fromJune2">从 6/2 存档接续（龙司 5、杏 5、武见 4、川上 1）</label>
-            <p>按 DATA01 的一次性快照安排，优先于以下选项。继续按钮从 6/2 起查找，不改写前面的勾选。存档之后的升阶仍需在游戏里确认。</p>
-            <label class="toggle"><input type="checkbox" id="fromMay31">从 5/31 晚接续（勇气 26/27，杏 5、龙司 4、武见 4、吉田 2）</label>
+            <label class="toggle"><input type="checkbox" id="fromAug1">从 8/1 下午接续</label>
+            <p>沿用 6/2 的补救安排，从 8/1 查漏。灵巧未到 4 级时先补灵巧，保留 8/6 祐介升阶。选中后优先于下方所有路线。</p>
+            <label class="toggle"><input type="checkbox" id="fromJune2">从 6/2 存档接续（川上已解锁，武见待升 5）</label>
+            <p>此路线优先于以下选项。继续按钮从 6/2 起查找，不改写前面的勾选。存档之后的升阶仍需在游戏里确认。</p>
+            <label class="toggle"><input type="checkbox" id="fromMay31">从 5/31 晚接续（补勇气，准备解锁川上）</label>
             <p>这一项单独使用，优先于下方两项。取消后恢复之前的选择。进度按日期保留，游戏内等级以 COOP 菜单为准。</p>
             <label class="toggle"><input type="checkbox" id="lateCall">5/27 晚补勇气，5/31 时川上 1 级</label>
             <label class="toggle"><input type="checkbox" id="missedSunday">5/29 喝过青汁后进了印象空间，杏仍为 4 级、吉田 2 级</label>

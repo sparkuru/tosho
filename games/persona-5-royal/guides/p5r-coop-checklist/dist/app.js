@@ -1,5 +1,5 @@
 import {encounters,eventCard} from "./encounters.js";
-import {applyRecovery} from "./recovery.js";
+import {applyRecovery} from "./recovery.js?v=8";
 import {rows as calendar,reference} from "./data.js";
 import {extraDates,hints,routeSources} from "./hints.js";
 import {treasureByDate,treasureSources} from "./treasures.js";
@@ -18,7 +18,7 @@ const personaLimitKey="p5r-persona-recommendation-limit";
 let storage;
 try{storage=window.localStorage}catch{}
 const detours={};
-const options={fromJune2:"6/2 存档接续",fromMay31:"从 5/31 晚接续",lateCall:"5/27 晚补勇气",missedSunday:"5/29 补约杏和吉田"};
+const options={fromAug1:"8/1 存档接续",fromJune2:"6/2 存档接续",fromMay31:"从 5/31 晚接续",lateCall:"5/27 晚补勇气",missedSunday:"5/29 补约杏和吉田"};
 const params=new URLSearchParams(location.search);
 for(const name of Object.keys(options)){
   const setting=key+"-"+name;
@@ -33,13 +33,17 @@ for(const name of Object.keys(options)){
       storage.setItem(setting,value);
       url.searchParams.delete(name);
     }catch{url.searchParams.set(name,value)}
+    if(name==="fromAug1"&&value==="1")url.hash="day-8-1";
     if(name==="fromJune2"&&value==="1")url.hash="day-6-2";
     history.replaceState(null,"",url);
     location.reload();
   });
 }
-if(detours.fromJune2||detours.fromMay31){
-  const overridden=detours.fromJune2?["fromMay31","lateCall","missedSunday"]:["lateCall","missedSunday"];
+const startDate=detours.fromAug1?"8/1":detours.fromJune2?"6/2":null;
+if(startDate||detours.fromMay31){
+  const overridden=["lateCall","missedSunday"];
+  if(startDate)overridden.push("fromMay31");
+  if(detours.fromAug1)overridden.push("fromJune2");
   for(const name of overridden){
     $(name).checked=false;
     $(name).disabled=true;
@@ -66,7 +70,7 @@ try{
 const state=load(storage,key,ids);
 const collected=loadCollectibles(storage,collectiblesKey);
 const achieved=loadChecks(storage,achievementKey,achievementIds);
-const remainingRoute=detours.fromJune2?rows.filter(row=>compareDates(row.date,"6/2")>=0):rows;
+const remainingRoute=startDate?rows.filter(row=>compareDates(row.date,startDate)>=0):rows;
 const resumeSlot=()=>nextPending(remainingRoute,state.done);
 const progressDate=()=>resumeSlot()?.row.date??rows.at(-1).date;
 const chapters={
@@ -74,7 +78,7 @@ const chapters={
   5:{phase:"解锁",sub:"开始排有期限的角色，尽早解锁能省时间的协助者。",checks:["牛丼店打工两次后，去涩谷站前找吉田。","按表推进丸喜。川上入门要勇气 3，课堂躲粉笔前可以存档。","力量先开通，后续合成不占白天或晚上的行动时段。"]},
   6:{phase:"铺开",sub:"白天推进可升阶的人，晚上优先留给限时邀约和解锁前置。",checks:["这条路线在 6/27 将丸喜升到 5。","留 ¥100,000 做千早的前置。接到需要调查的短信时，把委托记进清单。","明智前段需要魅力 3、知识 3，按表练五维。"]},
   7:{phase:"腾时间",sub:"集中清挡住升阶的委托，拿到按摩和相性占卜。",checks:["7/5 进印象空间前确认川上、千早的委托都已登记。","本路线 7/8 川上到 MAX。之后能用按摩恢复外出时段就用。","本路线 7/30 千早到 5。看到指定相性占卜时，先占再赴约。"]},
-  8:{phase:"加速",sub:"提前完成吉田，继续推进白天与夜间的不同协助者。",checks:["吉田在本路线 "+((detours.missedSunday||detours.fromMay31||detours.fromJune2)?"8/14":"8/7")+" 满级。别把周日夜晚全部用掉。","芳泽在本路线 8/4 到 5，先在这一阶停住即可。","优先跟紧五维门槛，尤其是勇气、体贴和灵巧。"]},
+  8:{phase:"加速",sub:"提前完成吉田，继续推进白天与夜间的不同协助者。",checks:["吉田在本路线 "+((detours.missedSunday||detours.fromMay31||startDate)?"8/14":"8/7")+" 满级。别把周日夜晚全部用掉。","芳泽在本路线 8/4 到 5，先在这一阶停住即可。","优先跟紧五维门槛，尤其是勇气、体贴和灵巧。"]},
   9:{phase:"补委托",sub:"一起处理挡住升阶的请求，补齐秋季所需属性。",checks:["9/6 进印象空间前查看委托列表，织田的入门目标先尝试一次。","本路线按 9/22 解锁织田，并推进惣治郎。","准备冲丸喜的后段等级，别一直留着可升阶的邀约不做。"]},
   10:{phase:"收束",sub:"集中收尾已进入高阶的 COOP，把 11 月留给硬期限与后续角色。",checks:["本路线 10/14 丸喜到 8。月底还没到 8 就在空档补。","有几位会卡在登记委托之后，进印象空间前检查目标是否已经识别。","部分日程有补漏时段，用于追回漏掉的高阶 COOP。"]},
   11:{phase:"硬期限",sub:"优先处理两条不可延后的进度，其他漏项用可补漏时段调整。",checks:["11/5 明智到 8；保守安排不要晚于 11/17。","11/12 丸喜到 9；硬门槛是 11/17。","11/1 集中清已登记委托。关键日期前留一份独立存档。"]},
@@ -212,6 +216,8 @@ function dayBadge(row){
   if(finished===all.length)return "已完成";
   return finished?finished+" / "+all.length+" 已完成":all.length+" 个项目";
 }
+// 固定槽号不随计划日期或角色展示顺序变化。
+const branchSlots={kawakami:"07",ann:"08",makoto:"09",chihaya:"10",ohya:"11",takemi:"12",hifumi:"13",futaba:"14",haru:"15",kasumi:"16"};
 function actionCard(row,k,title,badge){
   const text=row[k];
   if(!validText(text)){
@@ -232,6 +238,13 @@ function actionCard(row,k,title,badge){
   const content=make("div");
   content.append(make("span","slot-name",title));
   const actions=make("span","slot-text");
+  for(const event of encounters(text)){
+    if(Number(event.rank)!==9)continue;
+    const person=romanceGuide.people.find(p=>p.name===event.name);
+    if(!person)continue;
+    const slot=branchSlots[person.id];
+    actions.append(make("strong","save-alert",`★ ${displayPersonName(person.name)}升 9 前，请先存入 ${slot} 号槽！已有分支档请勿覆盖。主线选友情，之后存回 01～03。`));
+  }
   const steps=row.steps.filter(step=>step.period===k);
   let flexible=false;
   for(const segment of text.split("；")){
@@ -556,7 +569,7 @@ function hasAppeared(name){
 }
 function addPersonGuide(parent,person){
   const detail=make("details","character");
-  detail.append(make("summary","",displayPersonName(person.name)+" · "+person.arcana));
+  detail.append(make("summary","",displayPersonName(person.name)+" · "+person.arcana+" · 分支存档 "+branchSlots[person.id]));
   const list=make("ul");
   for(const text of ["本表开始培养："+person.start,"本表关系选择："+person.choiceDate,"友情："+person.friend,"恋人："+person.romance,"提前前置："+person.prerequisite,person.note])list.append(make("li","",text));
   detail.append(list);

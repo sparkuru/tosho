@@ -312,3 +312,9 @@ label.slot:hover { background: #fdf2f0; }
 .event-switch p { margin: .4rem 0; }
 .event-switch a { color: #8c2524; text-decoration: underline; }
 @media(max-width: 600px){ .encounter { margin-inline: .4rem; } }
+
+.save-guide {margin-bottom:1.25rem;padding:1rem 1.2rem;background:var(--surface);border-left:5px solid var(--red)}
+.save-guide h2 {font-size:1.1rem;margin:0}
+.save-guide p {margin:.5rem 0;line-height:1.7;font-size:.93rem}
+.save-guide summary {color:var(--red-dark);font-weight:700;cursor:pointer}
+.slot-text .save-alert {display:block;background:var(--red-dark);color:white;padding:.6rem .75rem;margin-bottom:.5rem;line-height:1.6;border-radius:5px}
